@@ -1,8 +1,3 @@
-import {
-  generateConsumable,
-  minorHealthPotion,
-  skipTurn,
-} from "@/components/game/combat/registry/consumables";
 import { Player } from "@/components/game/combat/types";
 import { Vector3 } from "three";
 
@@ -30,10 +25,12 @@ export const JUMP_STRENGTH = 8;
 export const GROUND_RAY_LENGTH = 0.35;
 export const GROUND_RAY_ORIGIN_OFFSET = 0.05;
 
-export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking"];
+export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking", "shopping"];
 
 export const startingPlayer: Player = {
   health: 30,
+  currency: 10,
+  equipment: {},
   maxHealth: 30,
   experience: 0,
   attack: 5,
@@ -41,14 +38,8 @@ export const startingPlayer: Player = {
   defense: 1,
   image: "/sprites/Hero.png",
   isDefending: false,
-  inventory: [
-    { item: generateConsumable(minorHealthPotion), quantity: 1 },
-    {
-      item: generateConsumable(skipTurn),
-      quantity: 1,
-    },
-  ],
-  unspentPoints: 5
+  inventory: [],
+  unspentPoints: 5,
 };
 
 export const REMOVE_ENCOUNTER = "REMOVE_ENCOUNTER";

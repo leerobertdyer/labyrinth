@@ -13,6 +13,6 @@ export async function POST(req: NextRequest) {
     body: JSON.stringify(body),
   });
 
-  const data = await resp.json();
+  const data = await resp?.json();
   return NextResponse.json(data);
 }

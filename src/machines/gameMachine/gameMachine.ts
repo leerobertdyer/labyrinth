@@ -3,13 +3,9 @@ import { combatMachine } from "../combatMachine/combatMachine";
 import { Player } from "@/components/game/combat/types";
 import { startingPlayer } from "@/app/constants";
 import { EncounterConfig } from "@/components/game/types";
-import {
-  ConversationTrigger,
-  GameContext,
-  GameEmit,
-  GameEvent,
-} from "@/machines/gameMachine/types";
+import { ConversationTrigger, GameContext, GameEmit, GameEvent } from "@/machines/gameMachine/types";
 import { getPlayerLevel } from "@/machines/combatMachine/utils";
+import { buyItem } from "@/machines/gameMachine/utils";
 
 const gameSetup = setup({
   types: {
@@ -33,6 +29,18 @@ export const gameMachine = gameSetup.createMachine({
     room: "start",
     encounter: {} as EncounterConfig,
     conversation: {} as ConversationTrigger,
+    shopListings: [
+      {
+        itemId: "heal-body",
+        price: 10,
+        stock: 2,
+      },
+      {
+        itemId: "heal-mind",
+        price: 10,
+        stock: 2,
+      },
+    ],
   }),
   initial: "startScreen",
   states: {
@@ -71,8 +79,7 @@ export const gameMachine = gameSetup.createMachine({
         },
         PLAYER_HIT: [
           {
-            guard: ({ context, event }) =>
-              context.player.health <= event.damage,
+            guard: ({ context, event }) => context.player.health <= event.damage,
             actions: [
               assign({
                 player: ({ context }) => ({
@@ -121,6 +128,23 @@ export const gameMachine = gameSetup.createMachine({
               }),
               target: "exploring",
             },
+            OFFER_SHOP: {
+              target: "shopping",
+            },
+          },
+        },
+        shopping: {
+          on: {
+            BUY_ITEM: {
+              guard: ({ context, event }) => buyItem(context.player, context.shopListings, event.itemId) !== null,
+              actions: assign(({ context, event }) => {
+                const result = buyItem(context.player, context.shopListings, event.itemId)!;
+                return { player: result.player, shopListings: result.items };
+              }),
+            },
+            EXIT_SHOP: {
+              target: "exploring",
+            },
           },
         },
         inCombat: {
@@ -141,9 +165,7 @@ export const gameMachine = gameSetup.createMachine({
             },
             VICTORY: [
               {
-                guard: ({ context, event }) =>
-                  getPlayerLevel(event.player.experience) >
-                  getPlayerLevel(context.player.experience),
+                guard: ({ context, event }) => getPlayerLevel(event.player.experience) > getPlayerLevel(context.player.experience),
                 target: "levelUp",
                 actions: [
                   assign({ player: ({ event }) => event.player }),

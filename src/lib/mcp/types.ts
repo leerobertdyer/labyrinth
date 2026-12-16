@@ -1,0 +1,1 @@
+export type ToolCalls = "offer_shop" | "vanish"

@@ -36,7 +36,7 @@ function GameContent() {
     state.matches({ playing: "levelUp" });
   const isInCombat = state.matches({ playing: "inCombat" });
   const isDead = state.matches({ playing: "dead" });
-  const isTalking = state.matches({ playing: "talking" });
+  const isTalking = state.matches({ playing: "talking" }) || state.matches({ playing: "shopping"})
 
   return (
     <KeyboardControls map={explorationControls}>

@@ -1,28 +1,14 @@
-// Combat Specific Types
-
-import { CombatEvent } from "@/machines/combatMachine/types";
+// ---------- Combat ----------
 
 export type BattleStats = {
   health: number;
   maxHealth: number;
-  experience: number; // player - how much they have | enemy - how much they give
+  experience: number; // player: how much they have | enemy: how much they give
   attack: number;
   speed: number;
   defense: number;
-  //   intimidation: number;  // could effect enemy chats | surrenders | flee-rate
-  //   accuracy: number;
-  //   evasion: number;
-  //   critical: number;
-  //   criticalMultiplier: number;
-  //   criticalChance: number;
-  //   statusEffects: StatusEffect[];
-  //   items: Item[];
-  //   equipment: Equipment[];
-  //   skills: Skill[];
-  //   spells: Spell[];
-  //   abilities: Ability[];
-  //   traits: Trait[];
-  //   background: Background[];
+  // charisma, intimidation, accuracy, evasion, critical, statusEffects,
+  // skills, spells, abilities, traits: add as they get built
 };
 
 export type Enemy = BattleStats & {
@@ -35,19 +21,9 @@ export type Enemy = BattleStats & {
   systemPrompt: string;
 };
 
-export type Player = BattleStats & {
-  image: string;
-  isDefending: boolean;
-  inventory: InventoryItem[];
-  unspentPoints: number;
-};
+export type CombatViews = "PLAYER" | "ENEMY" | "CHAT";
 
-export type AnyItem = Weapon | Armor | Consumable;
-
-export type InventoryItem = {
-  item: AnyItem;
-  quantity: number;
-};
+// ---------- Items: definitions (static catalog, never mutated) ----------
 
 export type Item = {
   id: string;
@@ -58,27 +34,61 @@ export type Item = {
   weight: number;
 };
 
-export type Consumable = Item & {
-  kind: "CONSUMABLE"
-  onUse: () => CombatEvent
-}
+export type ConsumableEffect =
+  | { type: "HEAL"; amount: number }
+  | { type: "POISON"; damage: number; turns: number }
+  | { type: "AMNESIA_DOWN"; amount: number }
+  | { type: "SKIP_TURN" };
 
-export type ArmorLocation = "HEAD" | "CHEST" | "ARMS" | "LEGS" | "FEET" | "HANDS"
+export type Consumable = Item & {
+  kind: "CONSUMABLE";
+  effect: ConsumableEffect;
+};
+
+export type ArmorLocation = "HEAD" | "CHEST" | "ARMS" | "LEGS" | "FEET" | "HANDS";
 
 export type Armor = Item & {
   kind: "ARMOR";
   def: number;
   location: ArmorLocation;
-  equipped: boolean;
-}
+};
 
 export type Weapon = Item & {
   kind: "WEAPON";
   att: number;
   accuracy: number;
   hands: 1 | 2;
-  equipped: boolean;
-}
+};
 
+export type AnyItem = Weapon | Armor | Consumable;
 
-export type CombatViews = "PLAYER" | "ENEMY" | "CHAT";
+// ---------- Items: instances (what a player owns) ----------
+
+export type InventoryEntry = {
+  itemId: string;
+  quantity: number;
+};
+
+export type EquipmentSlot = ArmorLocation | "MAIN_HAND" | "OFF_HAND";
+
+// slot -> itemId
+export type Equipment = Partial<Record<EquipmentSlot, string>>;
+
+// ---------- Shops ----------
+
+export type ShopListing = {
+  itemId: string;
+  price: number;
+  stock: number;
+};
+
+// ---------- Player ----------
+
+export type Player = BattleStats & {
+  image: string;
+  isDefending: boolean;
+  inventory: InventoryEntry[];
+  equipment: Equipment;
+  currency: number;
+  unspentPoints: number;
+};

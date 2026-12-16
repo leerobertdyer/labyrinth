@@ -1,11 +1,12 @@
-import { Player } from "@/components/game/combat/types";
+import { Player, ShopListing } from "@/components/game/combat/types";
 import { EncounterConfig } from "@/components/game/types";
 
 export type GameContext = {
   player: Player;
   room: string;
   encounter: EncounterConfig;
-  conversation: ConversationTrigger
+  conversation: ConversationTrigger;
+  shopListings: ShopListing[];
 };
 
 export type GameEvent =
@@ -23,6 +24,9 @@ export type GameEvent =
   | { type: "FLASH_SCREEN"; color: string; intensity: number }
   | { type: "START_TALKING"; conversation: ConversationTrigger; }
   | { type: "FINISH_TALKING" }
+  | { type: "OFFER_SHOP" }
+  | { type: "EXIT_SHOP" }
+  | { type: "BUY_ITEM"; itemId: string }
   | { type: "COMBAT_LOST" };
 
 export type GameEmit =
