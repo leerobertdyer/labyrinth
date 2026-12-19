@@ -1,4 +1,4 @@
-import { Enemy, InventoryItem, Player } from "@/components/game/combat/types";
+import { Enemy, InventoryEntry, Player } from "@/components/game/combat/types";
 
 export type CombatContext = {
   enemies: Enemy[];
@@ -12,7 +12,7 @@ export type CombatEvent =
   | { type: "NOOP" }
   | { type: "ATTACK" }
   | { type: "DEFEND" }
-  | { type: "USE_ITEM"; item: InventoryItem }
+  | { type: "USE_ITEM"; item: InventoryEntry }
   | { type: "FLEE"; success: boolean }
   | { type: "SKIP_TURN" }
   | { type: "SET_VIEW"; view: "PLAYER" | "ENEMY" | "CHAT" }
