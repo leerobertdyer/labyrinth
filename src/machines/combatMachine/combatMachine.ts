@@ -138,9 +138,9 @@ export const combatMachine = combatSetup.createMachine({
         USE_ITEM: {
           target: "enemyTurn",
           actions: raise(({ event }) => {
-            if (event.item.item.kind === "CONSUMABLE") {
-              return event.item.item.onUse();
-            }
+            // if (event.item.kind === "CONSUMABLE") {
+              // return event.item.item.onUse(); // TODO: FIX THIS
+            // }
             return { type: "NOOP" } as const; // fallback for non-consumables
           }),
         },
