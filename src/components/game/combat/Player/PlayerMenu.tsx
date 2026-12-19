@@ -1,25 +1,20 @@
 import { useGameMachine } from "@/contexts/GameMachineContext";
 import { useEffect, useEffectEvent, useState } from "react";
-import type { AnyItem, CombatViews, InventoryItem } from "../types";
+import type { CombatViews, InventoryEntry } from "../types";
 import { eventKeyToControl } from "@/components/game/combat/combatControls";
 import ActionButton from "@/components/game/combat/ActionButton";
 import { useSelector } from "@xstate/react";
+import { getItem } from "@/components/game/combat/itemsCatalog";
 
 const playerMenuActions = ["ATTACK", "DEFEND", "USE_ITEM", "FLEE", "CHAT"];
 
 type PlayerMenuProps = {
   isPlayersTurn: boolean;
   selectedView: CombatViews;
-  combatActor: NonNullable<
-    ReturnType<typeof useGameMachine>[0]["children"]["combatActor"]
-  >;
+  combatActor: NonNullable<ReturnType<typeof useGameMachine>[0]["children"]["combatActor"]>;
 };
 
-export default function PlayerMenu({
-  isPlayersTurn,
-  selectedView,
-  combatActor,
-}: PlayerMenuProps) {
+export default function PlayerMenu({ isPlayersTurn, selectedView, combatActor }: PlayerMenuProps) {
   const [selectedMenuIndex, setSelectedMenuIndex] = useState(0);
   const [showItems, setShowItems] = useState(false);
 
@@ -38,7 +33,7 @@ export default function PlayerMenu({
     setShowItems(true);
   };
 
-  const consumeItem = (item: InventoryItem) => {
+  const consumeItem = (item: InventoryEntry) => {
     combatActor?.send({ type: "USE_ITEM", item });
     setShowItems(false);
   };
@@ -46,14 +41,8 @@ export default function PlayerMenu({
   const handleFleeAttempt = () => {
     const EXPONENT = 2;
     const context = combatActor.getSnapshot().context;
-    const playerSpeedCheck = Math.pow(
-      Math.random() * context.player.speed,
-      EXPONENT,
-    );
-    const fastestEnemyCheck = Math.pow(
-      Math.random() * Math.max(0, ...context.enemies.map((e) => e.speed)),
-      EXPONENT,
-    );
+    const playerSpeedCheck = Math.pow(Math.random() * context.player.speed, EXPONENT);
+    const fastestEnemyCheck = Math.pow(Math.random() * Math.max(0, ...context.enemies.map((e) => e.speed)), EXPONENT);
     const success = playerSpeedCheck > fastestEnemyCheck;
     combatActor.send({ type: "FLEE", success });
   };
@@ -75,9 +64,7 @@ export default function PlayerMenu({
     const action = eventKeyToControl(event);
     if (!action || !combatActor || !isPlayersTurn) return;
     const player = combatActor.getSnapshot().context.player;
-    const lastIndex = showItems
-      ? player.inventory.length
-      : playerMenuActions.length - 1;
+    const lastIndex = showItems ? player.inventory.length : playerMenuActions.length - 1;
 
     switch (action) {
       case "MENU_UP":
@@ -99,8 +86,8 @@ export default function PlayerMenu({
             setShowItems(false);
             setSelectedMenuIndex(0);
           } else {
-            const item = player.inventory[selectedMenuIndex - 1];
-            if (item?.item.kind === "CONSUMABLE") consumeItem(item);
+            const item = getItem(player.inventory[selectedMenuIndex - 1].itemId);
+            // if (item?.kind === "CONSUMABLE") consumeItem(item); //TODO: Fix this
           }
         } else {
           combatActions();
@@ -124,9 +111,7 @@ export default function PlayerMenu({
         ${isPlayersTurn ? "border-green-800" : "border-white"}
          rounded-xs w-full flex flex-col items-center justify-start pt-4 gap-4 relative`}
     >
-      {!playerViewActive && (
-        <div className="absolute inset-0 bg-black/35 w-full h-full z-200"></div>
-      )}
+      {!playerViewActive && <div className="absolute inset-0 bg-black/35 w-full h-full z-200"></div>}
 
       <div
         className="rounded-md border-2 border-black p-4 h-60 w-37.5"
@@ -139,60 +124,35 @@ export default function PlayerMenu({
       {showItems ? (
         <>
           ITEMS
-          <ActionButton
-            label="Back"
-            isSelected={selectedMenuIndex === 0}
-            onClick={() => setShowItems(false)}
-          />
-          {player.inventory.map((i: InventoryItem, index) => (
-            <ActionButton
-              key={i.item.id}
-              label={i.item.name}
-              isSelected={selectedMenuIndex === index + 1}
-              onClick={() => {
-                if (i.item.kind === "CONSUMABLE") {
-                  consumeItem(i);
-                }
-              }}
-            />
-          ))}
+          <ActionButton label="Back" isSelected={selectedMenuIndex === 0} onClick={() => setShowItems(false)} />
+          {player.inventory.map((i: InventoryEntry, index) => {
+            const item = getItem(i.itemId);
+            return (
+              <ActionButton
+                key={item.id}
+                label={item.name}
+                isSelected={selectedMenuIndex === index + 1}
+                onClick={() => {
+                  if (item.kind === "CONSUMABLE") {
+                    consumeItem(i);
+                  }
+                }}
+              />
+            );
+          })}
         </>
       ) : (
         <div className="flex flex-col items-center justify-center bg-gray-200 rounded-md p-4 gap-0.5">
-          <h1 className="text-black text-lg font-bold border-b-2 border-black mb-2">
-            Player Actions
-          </h1>
-          <ActionButton
-            label="Attack"
-            onClick={isPlayersTurn ? handleAttack : () => {}}
-            isSelected={selectedMenuIndex === 0}
-          />
-          <ActionButton
-            label="Defend"
-            onClick={isPlayersTurn ? handleDefend : () => {}}
-            isSelected={selectedMenuIndex === 1}
-          />
-          <ActionButton
-            label="Item"
-            onClick={isPlayersTurn ? handleItem : () => {}}
-            isSelected={selectedMenuIndex === 2}
-          />
-          <ActionButton
-            label="Run"
-            onClick={isPlayersTurn ? handleFleeAttempt : () => {}}
-            isSelected={selectedMenuIndex === 3}
-          />
-          <ActionButton
-            label="Chat"
-            onClick={isPlayersTurn ? handleChat : () => {}}
-            isSelected={selectedMenuIndex === 4}
-          />
+          <h1 className="text-black text-lg font-bold border-b-2 border-black mb-2">Player Actions</h1>
+          <ActionButton label="Attack" onClick={isPlayersTurn ? handleAttack : () => {}} isSelected={selectedMenuIndex === 0} />
+          <ActionButton label="Defend" onClick={isPlayersTurn ? handleDefend : () => {}} isSelected={selectedMenuIndex === 1} />
+          <ActionButton label="Item" onClick={isPlayersTurn ? handleItem : () => {}} isSelected={selectedMenuIndex === 2} />
+          <ActionButton label="Run" onClick={isPlayersTurn ? handleFleeAttempt : () => {}} isSelected={selectedMenuIndex === 3} />
+          <ActionButton label="Chat" onClick={isPlayersTurn ? handleChat : () => {}} isSelected={selectedMenuIndex === 4} />
         </div>
       )}
       <div className="flex flex-col items-center justify-center bg-gray-200 rounded-md p-4 gap-0.5">
-        <h1 className="text-black text-lg font-bold border-b-2 border-black mb-2">
-          Stats
-        </h1>
+        <h1 className="text-black text-lg font-bold border-b-2 border-black mb-2">Stats</h1>
         <StatView label="HP" value={`${player.health} / ${player.maxHealth}`} />
         <StatView label="Attack" value={`${player.attack}`} />
       </div>
