@@ -3,29 +3,37 @@ import { useGameMachine } from "@/contexts/GameMachineContext";
 
 export default function Shop() {
   const [state, send] = useGameMachine();
-  const items = state.context.shopListings
-  console.log(state.value, state.context.shopListings);
+  const items = state.context.shopListings;
 
   function handlePurchase(itemId: string) {
     send({ type: "BUY_ITEM", itemId });
   }
 
+  function leaveShop() {
+    send({ type: "EXIT_SHOP" });
+  }
+
   return (
-    <div className="absolute top-5 right-5 z-100 w-160  bg-black/80 rounded-md border-white flex flex-col items-center justify-around">
+    <div className="min-w-160 bg-black/80 rounded-md border-white flex flex-col items-center justify-around">
       SHOP
       <div>
         {items?.map((i) => {
           const fullItem = getItem(i.itemId);
           return (
-            <div key={i.itemId} className="w-full border-y-2 border-amber-500 flex justify-between ">
+            <div key={i.itemId} className="w-full border-y-2 border-amber-500 flex justify-between items-center p-2">
               <p>{fullItem.name}</p>
               <p>{i.price} memories</p>
               <p>{fullItem.description}</p>
-              <button onClick={() => handlePurchase(i.itemId)}>Buy</button>
+              <button className="border-2 border-white cursor-pointer bg-white text-black p-2 mx-2" onClick={() => handlePurchase(i.itemId)}>
+                Buy
+              </button>
             </div>
           );
         })}
       </div>
+      <button className=" rounded-md my-2 cursor-pointer bg-red-400 text-black p-2 mx-auto" onClick={() => leaveShop()}>
+        Exit
+      </button>
     </div>
   );
 }

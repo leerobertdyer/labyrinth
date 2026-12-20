@@ -78,8 +78,8 @@ export default function DialogueView({ conversation }: { conversation: Conversat
 // TODO: make the npc prompt change when inside the shop so it knows to check inventory against it's response
 
   return (
-    <div id="mainWindow" className={`absolute inset-0 z-1000 bg-black/05 flex flex-col items-center justify-end`}>
-      {showShop && <Shop />}
+    <div id="mainWindow" className={`absolute inset-0 z-1000 bg-black/05 flex flex-col items-center justify-around`}>
+      {showShop ? <Shop /> : <div></div>}
       <div id="chatbox" className="bg-black/70 text-amber-200 w-180 aspect-ratio-2/1 flex flex-col items-center justify-center p-8 mb-20 rounded-sm">
         {!showNext && <p className="text-gray-400 italic max-w-120 whitespace-prewrap">{conversation.narration}</p>}
         {showNext ? (

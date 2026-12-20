@@ -26,10 +26,12 @@ export const GROUND_RAY_LENGTH = 0.35;
 export const GROUND_RAY_ORIGIN_OFFSET = 0.05;
 
 export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking", "shopping"];
+export const MAX_AMNESIA_AMOUNT = 100;
 
 export const startingPlayer: Player = {
   health: 30,
-  currency: 10,
+  amnesia: 0,
+  currency: 100,
   equipment: {},
   maxHealth: 30,
   experience: 0,

@@ -36,9 +36,7 @@ export type Item = {
 
 export type ConsumableEffect =
   | { type: "HEAL"; amount: number }
-  | { type: "POISON"; damage: number; turns: number }
   | { type: "AMNESIA_DOWN"; amount: number }
-  | { type: "SKIP_TURN" };
 
 export type Consumable = Item & {
   kind: "CONSUMABLE";
@@ -91,4 +89,5 @@ export type Player = BattleStats & {
   equipment: Equipment;
   currency: number;
   unspentPoints: number;
+  amnesia: number;
 };

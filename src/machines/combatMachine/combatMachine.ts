@@ -1,9 +1,9 @@
 import { BLUE, RED } from "@/app/constants";
-import { Player, type Enemy } from "@/components/game/combat/types";
+import { getItem } from "@/components/game/combat/itemsCatalog";
+import { Consumable, Player, type Enemy } from "@/components/game/combat/types";
 import { EncounterConfig } from "@/components/game/types";
 import { CombatContext, CombatEvent } from "@/machines/combatMachine/types";
-import { applyExperienceGain } from "@/machines/combatMachine/utils";
-import { calculateIncomingDamage } from "@/machines/gameMachine/utils";
+import { applyExperienceGain, calculateIncomingDamage, handleConsumeItem } from "@/machines/combatMachine/utils";
 import { assign, fromPromise, raise, sendParent, setup } from "xstate";
 
 export const combatSetup = setup({
@@ -13,13 +13,11 @@ export const combatSetup = setup({
     events: {} as CombatEvent,
   },
   actors: {
-    enemyAI: fromPromise(
-      async ({ input }: { input: { enemy: Enemy | undefined } }) => {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const damage = Math.ceil(Math.random() * (input?.enemy?.attack ?? 1));
-        return { damage };
-      },
-    ),
+    enemyAI: fromPromise(async ({ input }: { input: { enemy: Enemy | undefined } }) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const damage = Math.ceil(Math.random() * (input?.enemy?.attack ?? 1));
+      return { damage };
+    }),
   },
   actions: {
     applyPlayerDamage: assign({
@@ -37,8 +35,7 @@ export const combatSetup = setup({
     }),
   },
   guards: {
-    allEnemiesVanquished: ({ context }) =>
-      context.enemies.every((e) => e.health <= 0),
+    allEnemiesVanquished: ({ context }) => context.enemies.every((e) => e.health <= 0),
     playerDead: ({ context }) => context.player.health <= 0,
   },
 });
@@ -46,11 +43,7 @@ export const combatSetup = setup({
 export const combatMachine = combatSetup.createMachine({
   id: "combat",
   initial: "playerTurn",
-  context: ({
-    input,
-  }: {
-    input: { player: Player; encounter: EncounterConfig };
-  }) => ({
+  context: ({ input }: { input: { player: Player; encounter: EncounterConfig } }) => ({
     player: input.player,
     enemies: input.encounter.encounterEnemies ?? [],
     selectedEnemyId: null,
@@ -64,24 +57,18 @@ export const combatMachine = combatSetup.createMachine({
     SET_VIEW: {
       actions: assign(({ context, event }) => ({
         selectedView: event.view,
-        selectedEnemyId:
-          event.view === "ENEMY" && !context.selectedEnemyId
-            ? (context.enemies[0]?.id ?? null)
-            : context.selectedEnemyId,
+        selectedEnemyId: event.view === "ENEMY" && !context.selectedEnemyId ? (context.enemies[0]?.id ?? null) : context.selectedEnemyId,
       })),
     },
     PLAYER_HIT: [
       {
         // blocked entirely
         guard: ({ event }) => event.damage === 0,
-        actions: [
-          sendParent({ type: "FLASH_SCREEN", color: BLUE, intensity: 0.35 }),
-        ],
+        actions: [sendParent({ type: "FLASH_SCREEN", color: BLUE, intensity: 0.35 })],
       },
       {
         // fatal hit
-        guard: ({ context, event }) =>
-          context.player.health - event.damage <= 0,
+        guard: ({ context, event }) => context.player.health - event.damage <= 0,
         actions: [
           assign({
             player: ({ context }) => ({ ...context.player, health: 0 }),
@@ -108,10 +95,7 @@ export const combatMachine = combatSetup.createMachine({
         assign({
           player: ({ context, event }) => ({
             ...context.player,
-            health: Math.min(
-              context.player.maxHealth,
-              context.player.health + event.amount,
-            ),
+            health: Math.min(context.player.maxHealth, context.player.health + event.amount),
           }),
         }),
       ],
@@ -136,12 +120,14 @@ export const combatMachine = combatSetup.createMachine({
           })),
         },
         USE_ITEM: {
+          guard: ({ context, event }) => {
+            const entry = context.player.inventory.find((e) => e.itemId === event.item.itemId);
+            return !!entry && entry.quantity > 0 && getItem(event.item.itemId).kind === "CONSUMABLE";
+          },
           target: "enemyTurn",
-          actions: raise(({ event }) => {
-            // if (event.item.kind === "CONSUMABLE") {
-              // return event.item.item.onUse(); // TODO: FIX THIS
-            // }
-            return { type: "NOOP" } as const; // fallback for non-consumables
+          actions: assign(({ event, context }) => {
+            const i = getItem(event.item.itemId) as Consumable; // Guard guarantees already
+            return { player: handleConsumeItem(i, context.player) };
           }),
         },
         FLEE: [
@@ -161,15 +147,11 @@ export const combatMachine = combatSetup.createMachine({
       },
     },
     checkEnemies: {
-      always: [
-        { guard: "allEnemiesVanquished", target: "victory" },
-        { target: "enemyTurn" },
-      ],
+      always: [{ guard: "allEnemiesVanquished", target: "victory" }, { target: "enemyTurn" }],
     },
     enemyTurn: {
       entry: assign({
-        enemyAttackQueue: ({ context }) =>
-          context.enemies.filter((e) => e.health > 0).map((e) => e.id),
+        enemyAttackQueue: ({ context }) => context.enemies.filter((e) => e.health > 0).map((e) => e.id),
       }),
       always: { target: "enemyAttack" },
     },
@@ -186,9 +168,7 @@ export const combatMachine = combatSetup.createMachine({
       invoke: {
         src: "enemyAI",
         input: ({ context }) => ({
-          enemy: context.enemies.find(
-            (e) => e.id === context.enemyAttackQueue[0],
-          ),
+          enemy: context.enemies.find((e) => e.id === context.enemyAttackQueue[0]),
         }),
         onDone: {
           target: "enemyAttackQueue",
@@ -202,8 +182,7 @@ export const combatMachine = combatSetup.createMachine({
               }),
             })),
             assign({
-              enemyAttackQueue: ({ context }) =>
-                context.enemyAttackQueue.slice(1),
+              enemyAttackQueue: ({ context }) => context.enemyAttackQueue.slice(1),
             }),
             assign(({ context }) => ({
               player: { ...context.player, isDefending: false },
@@ -216,10 +195,7 @@ export const combatMachine = combatSetup.createMachine({
       entry: [
         assign({
           player: ({ context }) => {
-            const gained = context.enemies.reduce(
-              (acc, e) => acc + e.experience,
-              0,
-            );
+            const gained = context.enemies.reduce((acc, e) => acc + e.experience, 0);
             return applyExperienceGain(context.player, gained);
           },
         }),

@@ -77,6 +77,7 @@ export default function GameHUD() {
         <div className="flex flex-col items-center justify-center">
           <span>Speed {player.speed}</span>
           <span>XP {player.experience}</span>
+          <span>Memories {player.currency}</span>
         </div>
       </div>
     </>
