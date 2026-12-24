@@ -25,12 +25,14 @@ export const JUMP_STRENGTH = 8;
 export const GROUND_RAY_LENGTH = 0.35;
 export const GROUND_RAY_ORIGIN_OFFSET = 0.05;
 
-export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking", "shopping"];
+export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking", "levelUp"] as const;
 export const MAX_AMNESIA_AMOUNT = 100;
+export const AMNESIA_ON_FLEE_AMOUNT = 15;
+export const AMNESIA_ON_DEATH_AMOUNT = 25;
 
 export const startingPlayer: Player = {
   health: 30,
-  amnesia: 0,
+  amnesia: 100,
   currency: 100,
   equipment: {},
   maxHealth: 30,

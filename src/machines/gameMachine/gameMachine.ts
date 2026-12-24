@@ -1,11 +1,12 @@
-import { setup, assign, emit } from "xstate";
+import { setup, assign, emit, assertEvent } from "xstate";
 import { combatMachine } from "../combatMachine/combatMachine";
 import { Player } from "@/components/game/combat/types";
-import { startingPlayer } from "@/app/constants";
+import { AMNESIA_ON_DEATH_AMOUNT, startingPlayer } from "@/app/constants";
 import { EncounterConfig } from "@/components/game/types";
 import { ConversationTrigger, GameContext, GameEmit, GameEvent } from "@/machines/gameMachine/types";
 import { getPlayerLevel } from "@/machines/combatMachine/utils";
 import { buyItem } from "@/machines/gameMachine/utils";
+import { startingRoom } from "@/components/game/Rooms/roomConfigs/startingRoom";
 
 const gameSetup = setup({
   types: {
@@ -49,7 +50,7 @@ export const gameMachine = gameSetup.createMachine({
       states: {
         idle: {
           on: {
-            NEW_GAME: "statSelection",
+            NEW_GAME: "#game.playing",
           },
         },
         statSelection: {
@@ -121,6 +122,7 @@ export const gameMachine = gameSetup.createMachine({
           },
         },
         talking: {
+          type: "parallel",
           on: {
             FINISH_TALKING: {
               actions: assign({
@@ -129,21 +131,32 @@ export const gameMachine = gameSetup.createMachine({
               target: "exploring",
             },
             OFFER_SHOP: {
-              target: "shopping",
+              target: ".shopping",
             },
           },
-        },
-        shopping: {
-          on: {
-            BUY_ITEM: {
-              guard: ({ context, event }) => buyItem(context.player, context.shopListings, event.itemId) !== null,
-              actions: assign(({ context, event }) => {
-                const result = buyItem(context.player, context.shopListings, event.itemId)!;
-                return { player: result.player, shopListings: result.items };
-              }),
-            },
-            EXIT_SHOP: {
-              target: "exploring",
+          states: {
+            chat: {},
+            shopping: {
+              initial: "closed",
+              states: {
+                closed: {
+                  on: { OFFER_SHOP: "open" },
+                },
+                open: {
+                  on: {
+                    BUY_ITEM: {
+                      guard: ({ context, event }) => buyItem(context.player, context.shopListings, event.itemId) !== null,
+                      actions: assign(({ context, event }) => {
+                        const result = buyItem(context.player, context.shopListings, event.itemId)!;
+                        return { player: result.player, shopListings: result.items };
+                      }),
+                    },
+                    EXIT_SHOP: {
+                      target: "closed",
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -224,13 +237,19 @@ export const gameMachine = gameSetup.createMachine({
             RESPAWN: {
               target: "exploring",
               actions: assign({
+                memoryPiles: ({ context, event }) => {
+                  assertEvent(event, "RESPAWN");
+                  return { [event.room]: context.player.currency };
+                },
                 player: ({ context }) => ({
                   ...context.player,
                   health: context.player.maxHealth,
+                  amnesia: context.player.amnesia + AMNESIA_ON_DEATH_AMOUNT,
+                  currency: 0,
                 }),
-                room: ({ event }) =>
-                  // TODO: I don't think this is working -> always staying in the same room
-                  event.type === "RESPAWN" ? event.room : "start",
+                room: () => {
+                  return startingRoom.id;
+                },
               }),
             },
           },

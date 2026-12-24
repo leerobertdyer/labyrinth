@@ -36,6 +36,7 @@ export default function GameHUD() {
            bg-opacity-50 pointer-events-none z-999`}
         />
       )}
+      <pre>{JSON.stringify(state.value)}</pre>
       {state.matches({ playing: "paused" }) && (
         <div
           style={{

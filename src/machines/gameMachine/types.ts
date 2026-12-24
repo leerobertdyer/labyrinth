@@ -1,9 +1,13 @@
 import { Player, ShopListing } from "@/components/game/combat/types";
+import { RoomId } from "@/components/game/Rooms/resolvePortal";
 import { EncounterConfig } from "@/components/game/types";
+
+export type MemoryPiles = Record<RoomId, number>;
 
 export type GameContext = {
   player: Player;
   room: string;
+  memoryPiles?: MemoryPiles;
   encounter: EncounterConfig;
   conversation: ConversationTrigger;
   shopListings: ShopListing[];
@@ -22,7 +26,7 @@ export type GameEvent =
   | { type: "UNPAUSE" }
   | { type: "RESPAWN"; room: string }
   | { type: "FLASH_SCREEN"; color: string; intensity: number }
-  | { type: "START_TALKING"; conversation: ConversationTrigger; }
+  | { type: "START_TALKING"; conversation: ConversationTrigger }
   | { type: "FINISH_TALKING" }
   | { type: "OFFER_SHOP" }
   | { type: "EXIT_SHOP" }
@@ -40,4 +44,4 @@ export type ConversationTrigger = {
   systemPrompt: string; // NPC character and background
   greeting?: string; // optional hardcoded first line before AI takes over
   narration?: string; // optional setup text for story (also useful for buying time for model response)
-}
+};

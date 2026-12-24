@@ -2,10 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { KeyboardControls, useGLTF } from "@react-three/drei";
-import {
-  GameMachineProvider,
-  useGameMachine,
-} from "@/contexts/GameMachineContext";
+import { GameMachineProvider, useGameMachine } from "@/contexts/GameMachineContext";
 import Scene from "./Scene";
 import { explorationControls } from "./constants";
 import GameHUD from "@/components/game/GameHud";
@@ -31,23 +28,18 @@ function GameContent() {
   }
 
   const isStart = state.matches({ startScreen: "idle" });
-  const isStatSelection =
-    state.matches({ startScreen: "statSelection" }) ||
-    state.matches({ playing: "levelUp" });
+  const isStatSelection = state.matches({ startScreen: "statSelection" }) || state.matches({ playing: "levelUp" });
   const isInCombat = state.matches({ playing: "inCombat" });
   const isDead = state.matches({ playing: "dead" });
-  const isTalking = state.matches({ playing: "talking" }) || state.matches({ playing: "shopping"})
+  const isTalking = state.matches({ playing: "talking" }) || state.matches({ playing: { talking: "shopping" } });
 
   return (
     <KeyboardControls map={explorationControls}>
       <GameHUD />
-      <Canvas
-        style={{ width: "100vw", height: "100vh" }}
-        camera={{ position: [0, 5, 10], fov: 60 }}
-      > 
+      <Canvas style={{ width: "100vw", height: "100vh" }} camera={{ position: [0, 5, 10], fov: 60 }}>
         <SkyBox />
         <Suspense fallback={null}>
-        <BackgroundMusicLoop />
+          <BackgroundMusicLoop />
         </Suspense>
         <Scene />
       </Canvas>

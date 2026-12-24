@@ -1,4 +1,4 @@
-import { BLUE, RED } from "@/app/constants";
+import { AMNESIA_ON_FLEE_AMOUNT, BLUE, RED } from "@/app/constants";
 import { getItem } from "@/components/game/combat/itemsCatalog";
 import { Consumable, Player, type Enemy } from "@/components/game/combat/types";
 import { EncounterConfig } from "@/components/game/types";
@@ -134,6 +134,9 @@ export const combatMachine = combatSetup.createMachine({
           {
             guard: ({ event }) => event.success,
             actions: [
+              assign(({ context }) => {
+                return { player: { ...context.player, amnesia: (context.player.amnesia += AMNESIA_ON_FLEE_AMOUNT) } };
+              }),
               sendParent(({ context }) => ({
                 type: "LEAVE_COMBAT",
                 player: context.player,

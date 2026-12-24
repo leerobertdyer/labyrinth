@@ -5,13 +5,12 @@ import { ConversationTrigger } from "@/machines/gameMachine/types";
 import { useEffect, useState } from "react";
 
 export default function DialogueView({ conversation }: { conversation: ConversationTrigger }) {
-  const [, send] = useGameMachine();
+  const [state, send] = useGameMachine();
 
   const [npcDialogue, setNpcDialogue] = useState<string | null>(null);
   const [playerDialogue, setPlayerDialogue] = useState("");
   const [showNext, setShowNext] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showShop, setShowShop] = useState(false);
   const [canShowShop, setCanShowShop] = useState(false);
 
   const [history, setHistory] = useState<{ role: "user" | "assistant"; content: string }[]>([{ role: "user", content: conversation.prompt }]);
@@ -46,7 +45,6 @@ export default function DialogueView({ conversation }: { conversation: Conversat
 
   function handleOpenShop() {
     send({ type: "OFFER_SHOP" });
-    setShowShop(true);
     setCanShowShop(true);
   }
 
@@ -75,11 +73,11 @@ export default function DialogueView({ conversation }: { conversation: Conversat
     setLoading(false);
   }
 
-// TODO: make the npc prompt change when inside the shop so it knows to check inventory against it's response
-
+  // TODO: make the npc prompt change when inside the shop so it knows to check inventory against it's response
+  const shopOpen = state.matches({ playing: { talking: { shopping: "open" } } });
   return (
     <div id="mainWindow" className={`absolute inset-0 z-1000 bg-black/05 flex flex-col items-center justify-around`}>
-      {showShop ? <Shop /> : <div></div>}
+      {shopOpen && <Shop />}
       <div id="chatbox" className="bg-black/70 text-amber-200 w-180 aspect-ratio-2/1 flex flex-col items-center justify-center p-8 mb-20 rounded-sm">
         {!showNext && <p className="text-gray-400 italic max-w-120 whitespace-prewrap">{conversation.narration}</p>}
         {showNext ? (
@@ -108,11 +106,11 @@ export default function DialogueView({ conversation }: { conversation: Conversat
                 >
                   Leave
                 </button>
-                {canShowShop && !showShop && (
+                {canShowShop && !shopOpen && (
                   <button
                     id="showShop"
                     className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-                    onClick={handleLeaveConversation}
+                    onClick={() => handleOpenShop}
                   >
                     Open Shop
                   </button>

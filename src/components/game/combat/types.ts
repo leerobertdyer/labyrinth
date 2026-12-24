@@ -1,5 +1,7 @@
 // ---------- Combat ----------
 
+import { RoomId } from "@/components/game/Rooms/resolvePortal";
+
 export type BattleStats = {
   health: number;
   maxHealth: number;
