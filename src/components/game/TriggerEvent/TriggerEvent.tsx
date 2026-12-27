@@ -10,6 +10,7 @@ type TriggerShape =
 // TODO add more shapes?
 
 export type TriggerEventProps = {
+  id: string;
   event: GameEvent;
   position?: Vector3Tuple;
   rotation?: EulerTuple;
@@ -19,10 +20,9 @@ export type TriggerEventProps = {
   children?: React.ReactNode; // optional visible mesh
 };
 
-export default function TriggerEvent({t}: { t: TriggerEventProps}) {
-  const [, send] = useGameMachine();
+export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
+  const [state, send] = useGameMachine();
   const isInContactRef = useRef(false);
-  const firedRef = useRef(false);
 
   const colliderArgs =
     t.collider.shape === "plane"
@@ -36,12 +36,11 @@ export default function TriggerEvent({t}: { t: TriggerEventProps}) {
       position={t.position}
       rotation={t.rotation}
       onIntersectionEnter={({ other }) => {
-        if (t.filterType && other.rigidBodyObject?.userData?.type !== t.filterType)
-          return;
-        if (t.onlyOnce && firedRef.current) return;
+        if (t.filterType && other.rigidBodyObject?.userData?.type !== t.filterType) return;
+        if (t.onlyOnce && state.context.triggeredEvents.includes(t.id)) return;
         if (!isInContactRef.current) {
           isInContactRef.current = true;
-          firedRef.current = true;
+          if (t.onlyOnce) send({ type: "TRIGGER_FIRED", id: t.id });
           send(t.event);
         }
       }}

@@ -6,7 +6,7 @@ import { EncounterConfig } from "@/components/game/types";
 import { ConversationTrigger, GameContext, GameEmit, GameEvent } from "@/machines/gameMachine/types";
 import { getPlayerLevel } from "@/machines/combatMachine/utils";
 import { buyItem } from "@/machines/gameMachine/utils";
-import { startingRoom } from "@/components/game/Rooms/roomConfigs/startingRoom";
+import { STARTING_ROOM } from "@/components/game/Rooms/constants";
 
 const gameSetup = setup({
   types: {
@@ -19,7 +19,11 @@ const gameSetup = setup({
     combatMachine: combatMachine,
   },
   actions: {
-    resetGame: assign({ player: startingPlayer }),
+    resetGame: assign({
+      player: startingPlayer,
+      memoryPiles: {},
+      room: STARTING_ROOM,
+    }),
   },
 });
 
@@ -27,6 +31,7 @@ export const gameMachine = gameSetup.createMachine({
   id: "game",
   context: ({ input }) => ({
     player: input?.player,
+    triggeredEvents: [],
     room: "start",
     encounter: {} as EncounterConfig,
     conversation: {} as ConversationTrigger,
@@ -105,6 +110,11 @@ export const gameMachine = gameSetup.createMachine({
           },
         ],
         PAUSE: ".paused",
+        TRIGGER_FIRED: {
+          actions: assign({
+            triggeredEvents: ({ context, event }) => [...context.triggeredEvents, event.id],
+          }),
+        },
       },
       states: {
         exploring: {
@@ -202,7 +212,9 @@ export const gameMachine = gameSetup.createMachine({
             DEFEAT: {
               target: "dead",
               actions: [
-                "resetGame",
+                assign({
+                  room: STARTING_ROOM,
+                }),
                 emit(({ context }) => ({
                   type: "BATTLE_LOST",
                   encounter: context.encounter,
@@ -233,6 +245,13 @@ export const gameMachine = gameSetup.createMachine({
           history: "shallow",
         },
         dead: {
+          entry: assign({
+            player: ({ context }) => ({
+              ...context.player,
+              amnesia: context.player.amnesia + AMNESIA_ON_DEATH_AMOUNT,
+            }),
+          }),
+
           on: {
             RESPAWN: {
               target: "exploring",
@@ -241,16 +260,21 @@ export const gameMachine = gameSetup.createMachine({
                   assertEvent(event, "RESPAWN");
                   return { [event.room]: context.player.currency };
                 },
-                player: ({ context }) => ({
-                  ...context.player,
-                  health: context.player.maxHealth,
-                  amnesia: context.player.amnesia + AMNESIA_ON_DEATH_AMOUNT,
-                  currency: 0,
-                }),
+                player: ({ context }) => {
+                  return {
+                    ...context.player,
+                    health: context.player.maxHealth,
+                    currency: 0,
+                  };
+                },
                 room: () => {
-                  return startingRoom.id;
+                  return STARTING_ROOM;
                 },
               }),
+            },
+            GAME_OVER: {
+              target: "#game.startScreen.idle",
+              actions: "resetGame",
             },
           },
         },

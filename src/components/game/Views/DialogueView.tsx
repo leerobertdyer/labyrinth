@@ -77,7 +77,7 @@ export default function DialogueView({ conversation }: { conversation: Conversat
   const shopOpen = state.matches({ playing: { talking: { shopping: "open" } } });
   return (
     <div id="mainWindow" className={`absolute inset-0 z-1000 bg-black/05 flex flex-col items-center justify-around`}>
-      {shopOpen && <Shop />}
+      {shopOpen ? <Shop /> : <div className="w-full h-32"></div>}
       <div id="chatbox" className="bg-black/70 text-amber-200 w-180 aspect-ratio-2/1 flex flex-col items-center justify-center p-8 mb-20 rounded-sm">
         {!showNext && <p className="text-gray-400 italic max-w-120 whitespace-prewrap">{conversation.narration}</p>}
         {showNext ? (

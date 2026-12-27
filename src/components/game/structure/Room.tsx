@@ -5,7 +5,8 @@ import { Vector3 } from "three";
 import { Roof } from "@/components/game/models/kenney/retroMedieval/roof";
 import { WallBDetailPainted } from "../models/kenney/retroUrban/wall-b-detail-painted";
 import { WallBDetailPaintedFortifiedGate } from "../models/kenney/retroMedieval/wall-fortified-gate";
-import { Direction, IRoom, SlotType, WallEdge } from "@/components/game/types";
+import { Direction, IRoom, WallEdge } from "@/components/game/types";
+import { resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 
 const EDGE_ROTATIONS: Record<string, [number, number, number]> = {
   north: [0, 0, 0],
@@ -21,13 +22,7 @@ interface IGetEdgePositions {
   length: number;
   tileSize: number;
 }
-function getEdgePositions({
-  direction,
-  slotIndex,
-  width,
-  length,
-  tileSize,
-}: IGetEdgePositions): [number, number, number] {
+function getEdgePositions({ direction, slotIndex, width, length, tileSize }: IGetEdgePositions): [number, number, number] {
   const halfWidth = (width * tileSize) / 2;
   const halfLength = (length * tileSize) / 2;
   const widthOffset = slotIndex * tileSize - halfWidth + tileSize / 2;
@@ -60,11 +55,11 @@ export default function Room({
 }: IRoom) {
   const defaultLengthEdges: WallEdge[] = ["north", "south"].map((dir) => ({
     direction: dir as "north" | "south",
-    slots: Array(length).fill("wall"),
+    runs: resolveRuns([wall(length)], length),
   }));
   const defaultWidthEdges: WallEdge[] = ["east", "west"].map((dir) => ({
     direction: dir as "east" | "west",
-    slots: Array(width).fill("wall"),
+    runs: resolveRuns([wall(width)], width),
   }));
   const defaultEdges = [...defaultLengthEdges, ...defaultWidthEdges];
 
@@ -72,23 +67,23 @@ export default function Room({
   const halfWidth = (width * tileSize) / 2;
   const halfLength = (length * tileSize) / 2;
 
-  function getEdgeRuns(slots: SlotType[], runType: SlotType) {
-    const runs = [];
-    let i = 0;
-    while (i < slots.length) {
-      if (slots[i] === runType) {
-        let j = i;
-        while (j < slots.length && slots[j] === runType) {
-          j++;
-        }
-        runs.push({ start: i, end: j });
-        i = j;
-      } else {
-        i++;
-      }
-    }
-    return runs;
-  }
+  // function getEdgeRuns(slots: SlotType[], runType: SlotType) {
+  //   const runs = [];
+  //   let i = 0;
+  //   while (i < slots.length) {
+  //     if (slots[i] === runType) {
+  //       let j = i;
+  //       while (j < slots.length && slots[j] === runType) {
+  //         j++;
+  //       }
+  //       runs.push({ start: i, end: j });
+  //       i = j;
+  //     } else {
+  //       i++;
+  //     }
+  //   }
+  //   return runs;
+  // }
 
   const floorHeight = 0.1; // floor surface at -0.1, so box center slightly below
   const floorColliderY = -0.1 - floorHeight / 2;
@@ -101,16 +96,8 @@ export default function Room({
     const runCenter = start * tileSize + (runTiles * tileSize) / 2 - half;
 
     const position: [number, number, number] = isNS
-      ? [
-          runCenter,
-          scale.y / 2,
-          edge.direction === "north" ? -halfLength : halfLength,
-        ]
-      : [
-          edge.direction === "east" ? halfWidth : -halfWidth,
-          scale.y / 2,
-          runCenter,
-        ];
+      ? [runCenter, scale.y / 2, edge.direction === "north" ? -halfLength : halfLength]
+      : [edge.direction === "east" ? halfWidth : -halfWidth, scale.y / 2, runCenter];
 
     const offset = -2.5;
     const args: [number, number, number] = isNS
@@ -119,125 +106,223 @@ export default function Room({
     return { args, position };
   }
 
+  console.log("ROOM.tsx: ", { edges: resolvedEdges });
   return (
     <RigidBody type="fixed" colliders={false}>
       {/* Floor collision: single cuboid so player doesn't fall through */}
-      <CuboidCollider
-        args={[halfWidth, floorHeight / 2, halfLength]}
-        position={[0, floorColliderY, 0]}
-        friction={1.2}
-      />
+      <CuboidCollider args={[halfWidth, floorHeight / 2, halfLength]} position={[0, floorColliderY, 0]} friction={1.2} />
       {/* Floor */}
-      <FloorCeilingGrid
-        width={width}
-        length={length}
-        tileSize={tileSize}
-        Model={WoodFloor}
-        type="floor"
-        height={-0.1}
-      />
+      <FloorCeilingGrid width={width} length={length} tileSize={tileSize} Model={WoodFloor} type="floor" height={-0.1} />
 
       {/* Ceiling */}
-      {showRoof && (
-        <FloorCeilingGrid
-          width={width}
-          length={length}
-          tileSize={tileSize}
-          Model={Roof}
-          type="ceiling"
-          height={scale.y}
-        />
-      )}
+      {showRoof && <FloorCeilingGrid width={width} length={length} tileSize={tileSize} Model={Roof} type="ceiling" height={scale.y} />}
 
       {/* Visual Wall Runs */}
-      {resolvedEdges.map((edge) =>
-        edge.slots.map((slot, i) => {
-          const pos = getEdgePositions({
-            direction: edge.direction,
-            slotIndex: i,
-            width,
-            length,
-            tileSize,
-          });
-          const rot = EDGE_ROTATIONS[edge.direction];
-          const tilesToHeight = scale.y / tileSize;
+      {resolvedEdges.map((edge) => {
+        const rot = EDGE_ROTATIONS[edge.direction];
+        const tilesToHeight = scale.y / tileSize;
 
-          if (slot === "wall")
-            return (
-              <group key={`${edge.direction}-${i}`}>
-                {Array.from({ length: tilesToHeight }).map((_, j) => (
+        return edge.runs
+          .filter((run) => run.type === "wall")
+          .map((run) => (
+            <group key={`${edge.direction}-wall-${run.start}`}>
+              {Array.from({ length: run.end - run.start }).map((_, offset) => {
+                const slotIndex = run.start + offset;
+                const pos = getEdgePositions({
+                  direction: edge.direction,
+                  slotIndex,
+                  width,
+                  length,
+                  tileSize,
+                });
+
+                return Array.from({ length: tilesToHeight }).map((_, j) => (
                   <WallBDetailPainted
-                    key={`${edge.direction}-${i}-${j}`}
+                    key={`${edge.direction}-${slotIndex}-${j}`}
                     scale={[scale.x, scale.y / tilesToHeight, scale.z]}
                     position={[pos[0], pos[1] + j * tileSize, pos[2]]}
                     rotation={rot}
                   />
-                ))}
-              </group>
-            );
-          return null;
-        }),
-      )}
+                ));
+              })}
+            </group>
+          ));
+      })}
 
-      {/* Gate runs: one door per contiguous gate run */}
+      {/* Visual Gate Runs */}
       {resolvedEdges.map((edge) =>
-        getEdgeRuns(edge.slots, "gate").map(({ start, end }) => {
-          const runLength = end - start;
-          const pos = getEdgePositions({
-            direction: edge.direction,
-            slotIndex: (start + end) / 2,
-            width,
-            length,
-            tileSize,
-          });
-          return (
-            <WallBDetailPaintedFortifiedGate
-              key={`${edge.direction}-gate-${start}`}
-              position={[pos[0], pos[1], pos[2]]}
-              rotation={EDGE_ROTATIONS[edge.direction]}
-              scale={[runLength + 1 * tileSize, scale.y, scale.z * .5]}
-            />
-          );
-        }),
+        edge.runs
+          .filter((run) => run.type === "gate")
+          .map((run) => {
+            const runLength = run.end - run.start;
+            const pos = getEdgePositions({
+              direction: edge.direction,
+              slotIndex: (run.start + run.end - 1) / 2,
+              width,
+              length,
+              tileSize,
+            });
+
+            return (
+              <WallBDetailPaintedFortifiedGate
+                key={`${edge.direction}-gate-${run.start}`}
+                position={[pos[0], pos[1], pos[2]]}
+                rotation={EDGE_ROTATIONS[edge.direction]}
+                scale={[runLength + 1 * tileSize, scale.y, scale.z * 0.5]}
+              />
+            );
+          }),
       )}
 
       {/* Physics Colliders */}
-      {resolvedEdges.map((edge) => {
-        return getEdgeRuns(edge.slots, "wall").map(({ start, end }) => {
-          const { args, position } = calculateArgsAndPos(edge, start, end);
-
-          return (
-            <CuboidCollider
-              key={`${edge.direction}-${start}`}
-              args={args}
-              position={position}
-            />
-          );
-        });
-      })}
+      {resolvedEdges.map((edge) =>
+        edge.runs
+          .filter((r) => r.type === "wall" || r.type === "invisible")
+          .map(({ start, end }) => {
+            const { args, position } = calculateArgsAndPos(edge, start, end);
+            return <CuboidCollider key={`${edge.direction}-col-${start}`} args={args} position={position} />;
+          }),
+      )}
 
       {/* Gate sensor colliders */}
       {resolvedEdges.map((edge) => {
-        return getEdgeRuns(edge.slots, "gate").map(({ start, end }) => {
-          const { args, position } = calculateArgsAndPos(edge, start, end);
-          return (
-            <RigidBody
-              key={`${edge.direction}-gate-sensor-${start}`}
-              type="fixed"
-              colliders={false}
-            >
-              <CuboidCollider
-                args={args}
-                position={position}
-                sensor
-                onIntersectionEnter={() =>
-                  onGateEnter?.(edge.direction as Direction)
-                }
-              />
-            </RigidBody>
-          );
-        });
+        return edge.runs
+          .filter((e) => e.type === "gate")
+          .map(({ start, end }) => {
+            const { args, position } = calculateArgsAndPos(edge, start, end);
+            return (
+              <RigidBody key={`${edge.direction}-gate-sensor-${start}`} type="fixed" colliders={false}>
+                <CuboidCollider args={args} position={position} sensor onIntersectionEnter={() => onGateEnter?.(edge.direction as Direction)} />
+              </RigidBody>
+            );
+          });
       })}
     </RigidBody>
   );
 }
+
+//   return (
+//     <RigidBody type="fixed" colliders={false}>
+//       {/* Floor collision: single cuboid so player doesn't fall through */}
+//       <CuboidCollider
+//         args={[halfWidth, floorHeight / 2, halfLength]}
+//         position={[0, floorColliderY, 0]}
+//         friction={1.2}
+//       />
+//       {/* Floor */}
+//       <FloorCeilingGrid
+//         width={width}
+//         length={length}
+//         tileSize={tileSize}
+//         Model={WoodFloor}
+//         type="floor"
+//         height={-0.1}
+//       />
+
+//       {/* Ceiling */}
+//       {showRoof && (
+//         <FloorCeilingGrid
+//           width={width}
+//           length={length}
+//           tileSize={tileSize}
+//           Model={Roof}
+//           type="ceiling"
+//           height={scale.y}
+//         />
+//       )}
+
+//       {/* Visual Wall Runs */}
+//       {resolvedEdges.map((edge) =>
+//         edge.runs.map((run, i) => {
+//           const pos = getEdgePositions({
+//             direction: edge.direction,
+//             slotIndex: i,
+//             width,
+//             length,
+//             tileSize,
+//           });
+//           const rot = EDGE_ROTATIONS[edge.direction];
+//           const tilesToHeight = scale.y / tileSize;
+
+//           if (run.type === "wall")
+//             return (
+//               <group key={`${edge.direction}-${i}`}>
+//                 {Array.from({ length: tilesToHeight }).map((_, j) => (
+//                   <WallBDetailPainted
+//                     key={`${edge.direction}-${i}-${j}`}
+//                     scale={[scale.x, scale.y / tilesToHeight, scale.z]}
+//                     position={[pos[0], pos[1] + j * tileSize, pos[2]]}
+//                     rotation={rot}
+//                   />
+//                 ))}
+//               </group>
+//             );
+//           return null;
+//         }),
+//       )}
+
+//       {/* Gate runs: one door per contiguous gate run */}
+//       {resolvedEdges.map((edge) =>
+//         getEdgeRuns(edge.runs, "gate").map(({ start, end }) => {
+//           const runLength = end - start;
+//           const pos = getEdgePositions({
+//             direction: edge.direction,
+//             slotIndex: (start + end) / 2,
+//             width,
+//             length,
+//             tileSize,
+//           });
+//           return (
+//             <WallBDetailPaintedFortifiedGate
+//               key={`${edge.direction}-gate-${start}`}
+//               position={[pos[0], pos[1], pos[2]]}
+//               rotation={EDGE_ROTATIONS[edge.direction]}
+//               scale={[runLength + 1 * tileSize, scale.y, scale.z * .5]}
+//             />
+//           );
+//         }),
+//       )}
+
+//       {/* Physics Colliders */}
+//       {resolvedEdges.map((edge) => {
+//         const visibleWallEdges = getEdgeRuns(edge.slots, "wall")
+//         const invisibleWallEdges = getEdgeRuns(edge.slots, "invisible")
+//         const allColliderEdges = [...visibleWallEdges, ...invisibleWallEdges]
+//         return allColliderEdges.map(({ start, end }) => {
+//           const { args, position } = calculateArgsAndPos(edge, start, end);
+
+//           return (
+//             <CuboidCollider
+//               key={`${edge.direction}-${start}`}
+//               args={args}
+//               position={position}
+//             />
+//           );
+//         });
+//       })}
+
+//       {/* Gate sensor colliders */}
+//       {resolvedEdges.map((edge) => {
+//         return getEdgeRuns(edge.slots, "gate").map(({ start, end }) => {
+//           const { args, position } = calculateArgsAndPos(edge, start, end);
+//           return (
+//             <RigidBody
+//               key={`${edge.direction}-gate-sensor-${start}`}
+//               type="fixed"
+//               colliders={false}
+//             >
+//               <CuboidCollider
+//                 args={args}
+//                 position={position}
+//                 sensor
+//                 onIntersectionEnter={() =>
+//                   onGateEnter?.(edge.direction as Direction)
+//                 }
+//               />
+//             </RigidBody>
+//           );
+//         });
+//       })}
+//     </RigidBody>
+//   );
+// }

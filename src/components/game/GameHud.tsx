@@ -37,6 +37,7 @@ export default function GameHUD() {
         />
       )}
       <pre>{JSON.stringify(state.value)}</pre>
+      <pre>{JSON.stringify(state.context.triggeredEvents)}</pre>
       {state.matches({ playing: "paused" }) && (
         <div
           style={{
@@ -79,6 +80,7 @@ export default function GameHUD() {
           <span>Speed {player.speed}</span>
           <span>XP {player.experience}</span>
           <span>Memories {player.currency}</span>
+          <span>Amnesia {player.amnesia}</span>
         </div>
       </div>
     </>

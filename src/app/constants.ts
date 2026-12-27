@@ -29,16 +29,17 @@ export const MOVEMENT_DISABLED_STATES = ["paused", "dead", "inCombat", "talking"
 export const MAX_AMNESIA_AMOUNT = 100;
 export const AMNESIA_ON_FLEE_AMOUNT = 15;
 export const AMNESIA_ON_DEATH_AMOUNT = 25;
+export const RANDOM_ROOM_ADDITIONAL_CHANCE = 0.05;
 
 export const startingPlayer: Player = {
   health: 30,
-  amnesia: 100,
+  amnesia: 0,
   currency: 100,
   equipment: {},
   maxHealth: 30,
   experience: 0,
-  attack: 5,
-  speed: 7,
+  attack: 50,
+  speed: 17,
   defense: 1,
   image: "/sprites/Hero.png",
   isDefending: false,

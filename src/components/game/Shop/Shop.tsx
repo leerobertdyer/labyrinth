@@ -14,7 +14,7 @@ export default function Shop() {
   }
 
   return (
-    <div className="min-w-160 bg-black/80 rounded-md border-white flex flex-col items-center justify-around">
+    <div className="min-w-160 h-32 overflow-y-scroll bg-black/80 rounded-md border-white flex flex-col items-center justify-around">
       SHOP
       <div>
         {items?.map((i) => {

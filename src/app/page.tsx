@@ -32,6 +32,7 @@ function GameContent() {
   const isInCombat = state.matches({ playing: "inCombat" });
   const isDead = state.matches({ playing: "dead" });
   const isTalking = state.matches({ playing: "talking" }) || state.matches({ playing: { talking: "shopping" } });
+  const isGameOver = state.context.player.amnesia >= 100;
 
   return (
     <KeyboardControls map={explorationControls}>
@@ -48,7 +49,7 @@ function GameContent() {
       {isStart && <StartScreen handleStart={handleStart} />}
       {isStatSelection && <StatSelection p={state.context.player} />}
       {isInCombat && <CombatView />}
-      {isDead && <DeathScreen room={state.context.room} />}
+      {isDead && <DeathScreen room={state.context.room} gameOver={isGameOver} />}
     </KeyboardControls>
   );
 }

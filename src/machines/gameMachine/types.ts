@@ -9,6 +9,7 @@ export type GameContext = {
   room: string;
   memoryPiles?: MemoryPiles;
   encounter: EncounterConfig;
+  triggeredEvents: string[]
   conversation: ConversationTrigger;
   shopListings: ShopListing[];
 };
@@ -17,11 +18,13 @@ export type GameEvent =
   | { type: "LEVEL_UP"; level: number }
   | { type: "CONFIRM_STATS"; player: Player }
   | { type: "NEW_GAME" }
+  | { type: "TRIGGER_FIRED"; id: string }
   | { type: "PLAYER_HIT"; damage: number }
   | { type: "ENTER_COMBAT"; encounter: EncounterConfig }
   | { type: "LEAVE_COMBAT"; player: Player }
   | { type: "VICTORY"; player: Player }
   | { type: "DEFEAT" }
+  | { type: "DESCEND_LEVEL", level: number }
   | { type: "PAUSE" }
   | { type: "UNPAUSE" }
   | { type: "RESPAWN"; room: string }
@@ -31,7 +34,8 @@ export type GameEvent =
   | { type: "OFFER_SHOP" }
   | { type: "EXIT_SHOP" }
   | { type: "BUY_ITEM"; itemId: string }
-  | { type: "COMBAT_LOST" };
+  | { type: "COMBAT_LOST" }
+  | { type: "GAME_OVER" };
 
 export type GameEmit =
   | { type: "FLASH_SCREEN"; color: string; intensity: number }

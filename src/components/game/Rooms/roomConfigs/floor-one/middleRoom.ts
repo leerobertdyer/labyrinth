@@ -9,7 +9,7 @@ import {
   HALLWAY_TWO,
   STARTING_ROOM,
 } from "@/components/game/Rooms/constants";
-import { allWalls, wallsWithGate } from "@/components/game/Rooms/roomRegistry";
+import { allWalls, gate, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Vector3 } from "three";
 
@@ -29,19 +29,19 @@ export const middleRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      slots: wallsWithGate(roomWidth, 2, 6),
+      runs: resolveRuns([wall(2), gate(4), wall(34)], roomWidth)
     },
     south: {
       direction: "south",
-      slots: wallsWithGate(roomWidth, 2, 6),
+      runs: resolveRuns([wall(2), gate(4), wall(34)], roomWidth)
     },
     east: {
       direction: "east",
-      slots: allWalls(roomLength),
+      runs: resolveRuns([wall(roomLength)], roomLength)
     },
     west: {
       direction: "west",
-      slots: allWalls(roomLength),
+      runs: resolveRuns([wall(roomLength)], roomLength)
     },
   },
   roomObjects: [],

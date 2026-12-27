@@ -25,15 +25,17 @@ export type IRoom = {
   scale?: Vector3; // optional scale for walls/doors/ceiling height
   showRoof?: boolean; // optional flag to show sky or not
   onGateEnter?: (direction: Direction) => void; // trigger teleport | room exit
-  triggers?: TriggerEventProps[]
+  triggers?: TriggerEventProps[];
 };
 export type Direction = "north" | "south" | "east" | "west";
 export type WallEdge = {
   direction: Direction;
-  slots: SlotType[]; // length = number of tiles along that edge
+  runs: SegmentRun[];
 };
 
-export type SlotType = "wall" | "gate" | "empty";
+export type SlotType = "wall" | "gate" | "empty" | "invisible";
+export type Segment = { type: SlotType; length: number };
+export type SegmentRun = { type: SlotType; start: number; end: number };
 
 export type EncounterConfig = {
   encounterEnemies: Enemy[];
@@ -54,6 +56,7 @@ export type RoomConfig = Omit<IRoom, "edges"> & {
     south?: string;
     east?: string;
     west?: string;
+    down?: string; // For stairs
   };
 };
 

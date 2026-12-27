@@ -1,23 +1,12 @@
 import { REMOVE_ENCOUNTER } from "@/app/constants";
-import {
-  narrationStartingRoom,
-  shopkeeperCharacter,
-  startingRoomPrompt,
-} from "@/components/game/characters/Shopkeeper/prompts";
+import { narrationStartingRoom, shopkeeperCharacter, startingRoomPrompt } from "@/components/game/characters/Shopkeeper/prompts";
 import Shopkeeper from "@/components/game/characters/Shopkeeper/Shopkeeper";
-import {
-  generateEnemy,
-  ShopKeeperOne,
-} from "@/components/game/combat/registry/enemies";
+import { generateEnemy, ShopKeeperOne } from "@/components/game/combat/registry/enemies";
 import { BannerRed } from "@/components/game/models/kenney/fantasyTown/banner-red";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { TorchQ } from "@/components/game/models/quaternius/Torch";
 import { HALLWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
-import {
-  allWalls,
-  placeObjects,
-  wallsWithGate,
-} from "@/components/game/Rooms/roomRegistry";
+import { allWalls, gate, placeObjects, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
 
@@ -69,23 +58,8 @@ const torches = placeObjects(
     scale: new Vector3(2, 2, 2),
     Model: TorchQ,
   },
-  [
-    new Vector3(roomWidth / 4 - 3, 0.1, roomLength / 2 - 1),
-    new Vector3(-roomWidth / 4 + 5, 0.1, roomLength / 2 - 1),
-  ],
+  [new Vector3(roomWidth / 4 - 3, 0.1, roomLength / 2 - 1), new Vector3(-roomWidth / 4 + 5, 0.1, roomLength / 2 - 1)],
 );
-
-// const TEST = placeObjects(
-//   {
-//     rotation: new Euler(0, Math.PI / 2, 0),
-//     scale: new Vector3(2, 2, 2),
-//     Model: Book2Q,
-//   },
-//   [
-//     new Vector3(roomWidth / 4 - 1, 0.1, 9),
-//     new Vector3(-roomWidth / 4 + 1, 0.1, 9),
-//   ],
-// );
 
 const shopkeeperStartingPos = new Vector3(1, 0, 17);
 const shopkeeperStartingRot = new Vector3(0, Math.PI, 0);
@@ -99,36 +73,36 @@ export const startingRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      slots: allWalls(roomWidth),
+      runs: resolveRuns([wall(roomWidth)], roomWidth),
     },
     south: {
       direction: "south",
-      slots: wallsWithGate(roomWidth, 18, 22),
+      runs: resolveRuns([wall(18), gate(4), wall(3)], roomWidth),
     },
     east: {
       direction: "east",
-      slots: allWalls(roomLength),
+      runs: resolveRuns([wall(roomLength)], roomLength),
     },
     west: {
       direction: "west",
-      slots: allWalls(roomLength),
+      runs: resolveRuns([wall(roomLength)], roomLength),
     },
   },
   roomObjects: [
     ...barrels,
     ...banners,
     ...torches,
-    // ...TEST
   ],
   triggers: [
     {
+      id: "STARTING_ROOM_INITIAL_TALK_TRIGGER",
       event: {
         type: "START_TALKING",
         conversation: {
           npcId: "shopkeeper",
           prompt: startingRoomPrompt,
           systemPrompt: shopkeeperCharacter,
-          narration: narrationStartingRoom
+          narration: narrationStartingRoom,
         },
       },
       collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
@@ -140,16 +114,8 @@ export const startingRoom: RoomConfig = {
   encounters: [
     {
       encounterEnemies: [generateEnemy(ShopKeeperOne)],
-      position: [
-        shopkeeperStartingPos.x,
-        shopkeeperStartingPos.y,
-        shopkeeperStartingPos.z,
-      ],
-      rotation: [
-        shopkeeperStartingRot.x,
-        shopkeeperStartingRot.y,
-        shopkeeperStartingRot.z,
-      ],
+      position: [shopkeeperStartingPos.x, shopkeeperStartingPos.y, shopkeeperStartingPos.z],
+      rotation: [shopkeeperStartingRot.x, shopkeeperStartingRot.y, shopkeeperStartingRot.z],
       entityId: "shopkeeper",
       // afterPlayerDefeat: REMOVE_ENCOUNTER,
       afterPlayerVictory: REMOVE_ENCOUNTER,
@@ -165,6 +131,6 @@ export const startingRoom: RoomConfig = {
     },
   ],
   connections: {
-    south: HALLWAY_ONE, // what room each gate leads to
+    south: HALLWAY_ONE,
   },
 };

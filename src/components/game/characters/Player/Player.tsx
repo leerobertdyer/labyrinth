@@ -33,7 +33,7 @@ export default function Player() {
       ref.current.resetForces(false);
       ref.current.setLinvel({ x: 0, y: 0, z: 0 }, false);
       return;
-    } else console.log(playingState);
+    }
     const pos = ref.current.translation();
     setPlayerPos({
       x: Math.round(pos.x),

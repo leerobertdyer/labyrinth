@@ -2,12 +2,8 @@ import { REMOVE_ENCOUNTER } from "@/app/constants";
 import { generateEnemy, skeleton } from "@/components/game/combat/registry/enemies";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { Skeleton } from "@/components/game/models/ldyer/Skeleton";
-import { HALLWAY_ONE, HALLWAY_TWO, STARTING_ROOM } from "@/components/game/Rooms/constants";
-import {
-  allWalls,
-  placeObjects,
-  wallsWithGate,
-} from "@/components/game/Rooms/roomRegistry";
+import { HALLWAY_ONE, HALLWAY_TWO, STAIRWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
+import { allWalls, gate, placeObjects, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
 
@@ -28,7 +24,7 @@ const barrels = placeObjects(
   ],
 );
 
-const skeletonStartingPos = new Vector3(-1.25, .1, roomWidth - 3);
+const skeletonStartingPos = new Vector3(-1.25, 0.1, roomWidth - 3);
 const skeletonStartingRot = new Vector3(0, Math.PI, 0);
 
 export const hallwayOne: RoomConfig = {
@@ -40,35 +36,27 @@ export const hallwayOne: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      slots: allWalls(roomWidth),
+      runs: resolveRuns([wall(roomWidth)], roomWidth),
     },
     south: {
       direction: "south",
-      slots: wallsWithGate(roomWidth, 2, 6),
+      runs: resolveRuns([wall(3), gate(4), wall(6)], roomWidth),
     },
     east: {
       direction: "east",
-      slots: allWalls(roomLength),
+      runs: resolveRuns([wall(roomLength)], roomLength),
     },
     west: {
       direction: "west",
-      slots: wallsWithGate(roomLength, 12, 16),
+      runs: resolveRuns([wall(13), gate(4), wall(13)], roomLength),
     },
   },
-  roomObjects: [...barrels,],
+  roomObjects: [...barrels],
   encounters: [
     {
       encounterEnemies: [generateEnemy(skeleton)],
-      position: [
-        skeletonStartingPos.x+1,
-        skeletonStartingPos.y+1,
-        skeletonStartingPos.z+1,
-      ],
-      rotation: [
-        skeletonStartingRot.x,
-        skeletonStartingRot.y,
-        skeletonStartingRot.z,
-      ],
+      position: [skeletonStartingPos.x + 1, skeletonStartingPos.y + 1, skeletonStartingPos.z + 1],
+      rotation: [skeletonStartingRot.x, skeletonStartingRot.y, skeletonStartingRot.z],
       entityId: "Skeleton",
       afterPlayerVictory: REMOVE_ENCOUNTER,
     },
@@ -83,7 +71,7 @@ export const hallwayOne: RoomConfig = {
     },
   ],
   connections: {
-    south: STARTING_ROOM,
-    west: HALLWAY_TWO
+    south: STAIRWAY_ONE,
+    west: HALLWAY_TWO,
   },
 };
