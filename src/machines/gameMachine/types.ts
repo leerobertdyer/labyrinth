@@ -12,6 +12,8 @@ export type GameContext = {
   triggeredEvents: string[]
   conversation: ConversationTrigger;
   shopListings: ShopListing[];
+  currentLevel: string;
+  canDescend: boolean;
 };
 
 export type GameEvent =
@@ -24,7 +26,7 @@ export type GameEvent =
   | { type: "LEAVE_COMBAT"; player: Player }
   | { type: "VICTORY"; player: Player }
   | { type: "DEFEAT" }
-  | { type: "DESCEND_LEVEL", level: number }
+  | { type: "DESCEND_LEVEL", level: string }
   | { type: "PAUSE" }
   | { type: "UNPAUSE" }
   | { type: "RESPAWN"; room: string }
@@ -39,6 +41,7 @@ export type GameEvent =
 
 export type GameEmit =
   | { type: "FLASH_SCREEN"; color: string; intensity: number }
+  | { type: "TELEPORT_PLAYER"; level: string; roomId?: string;}
   | { type: "BATTLE_WON"; encounter: EncounterConfig }
   | { type: "BATTLE_LOST"; encounter: EncounterConfig };
 

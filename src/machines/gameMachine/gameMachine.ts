@@ -31,6 +31,8 @@ export const gameMachine = gameSetup.createMachine({
   id: "game",
   context: ({ input }) => ({
     player: input?.player,
+    canDescend: false,
+    currentLevel: "floorOne",
     triggeredEvents: [],
     room: "start",
     encounter: {} as EncounterConfig,
@@ -114,6 +116,18 @@ export const gameMachine = gameSetup.createMachine({
           actions: assign({
             triggeredEvents: ({ context, event }) => [...context.triggeredEvents, event.id],
           }),
+        },
+        DESCEND_LEVEL: {
+          guard: ({ context, event }) => !context.canDescend && context.currentLevel !== event.level,
+          actions: [
+            assign({
+              canDescend: false,
+              currentLevel: ({ event }) => event.level,
+              room: "startingRoom",
+              // TODO: award xp, runes, lore, maybe amnesia, etc...
+            }),
+            emit(({ event }) => ({ type: "TELEPORT_PLAYER", level: event.level })),
+          ],
         },
       },
       states: {

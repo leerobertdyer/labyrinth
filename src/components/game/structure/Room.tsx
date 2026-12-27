@@ -106,7 +106,6 @@ export default function Room({
     return { args, position };
   }
 
-  console.log("ROOM.tsx: ", { edges: resolvedEdges });
   return (
     <RigidBody type="fixed" colliders={false}>
       {/* Floor collision: single cuboid so player doesn't fall through */}

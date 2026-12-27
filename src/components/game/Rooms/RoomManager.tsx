@@ -1,5 +1,5 @@
 import EnemyEncounter from "@/components/game/characters/EnemyEncounter/EnemyEncounter";
-import { ROOMS } from "@/components/game/Rooms/roomRegistry";
+import { getRoom, ROOMS } from "@/components/game/Rooms/roomRegistry";
 import Room from "@/components/game/structure/Room";
 import { Direction, EncounterConfig, IRoomObjects } from "@/components/game/types";
 import { CuboidCollider } from "@react-three/rapier";
@@ -14,12 +14,14 @@ import { resolvePortal } from "@/components/game/Rooms/resolvePortal";
 export default function RoomManager() {
   const { currentRoomId, transitionTo } = useRoomStore();
   const { teleportPlayer } = usePlayerStore();
-  const [state] = useGameMachine();
-  const room = ROOMS[currentRoomId];
+  const [state, , actor] = useGameMachine();
+  const currentLevel = state.context.currentLevel;
+  const room = getRoom(currentLevel, currentRoomId);
   const player = state.context.player;
 
   const handleGateEnter = (direction: Direction) => {
     const destinationId = resolvePortal({
+      level: currentLevel,
       from: currentRoomId,
       exit: direction,
       amnesia: player.amnesia,
@@ -28,8 +30,6 @@ export default function RoomManager() {
     transitionTo(destinationId);
     setTimeout(() => teleportPlayer(STARTING_POINT), 0);
   };
-
-  const [, , actor] = useGameMachine();
 
   const [activeEncounters, setActiveEncounters] = useState<EncounterConfig[]>(room?.encounters ?? []);
 
@@ -63,6 +63,15 @@ export default function RoomManager() {
     });
     return () => sub.unsubscribe();
   }, [activeEncounters, actor]);
+
+  useEffect(() => {
+    const sub = actor.on("TELEPORT_PLAYER", ({ roomId, level }) => {
+      console.log("TRIGGERED ON frontend roommanager: ", { level, roomId });
+      const resolvedRoom = roomId ? roomId : "startingRoom";
+      transitionTo(resolvedRoom);
+    });
+    return () => sub.unsubscribe();
+  }, [actor, transitionTo]);
 
   if (!room) return null;
 

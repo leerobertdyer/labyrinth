@@ -34,4 +34,4 @@ export function FloorStairs(props: React.ComponentProps<"group">) {
   );
 }
 
-useGLTF.preload("/models/kenney/retroMedieval/floor-stairs.gl");
+useGLTF.preload("/models/kenney/retroMedieval/floor-stairs.glb");

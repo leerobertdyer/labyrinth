@@ -112,7 +112,7 @@ export const stairwayOne: RoomConfig = {
       id: "STAIRWAY_ONE",
       event: {
         type: "DESCEND_LEVEL",
-        level: 2,
+        level: "floorTwo",
       },
       collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
       position: [0, 0, 10],

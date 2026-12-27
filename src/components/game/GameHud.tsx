@@ -81,6 +81,9 @@ export default function GameHUD() {
           <span>XP {player.experience}</span>
           <span>Memories {player.currency}</span>
           <span>Amnesia {player.amnesia}</span>
+          <span>Can Descend {state.context.canDescend}</span>
+          <span>CurrentLevel {state.context.currentLevel}</span>
+          <span>Current Room {state.context.room}</span>
         </div>
       </div>
     </>
