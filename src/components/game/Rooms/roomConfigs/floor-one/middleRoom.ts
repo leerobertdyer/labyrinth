@@ -1,15 +1,8 @@
 import { REMOVE_ENCOUNTER } from "@/app/constants";
-import {
-  generateEnemy,
-  lostSoul,
-} from "@/components/game/combat/registry/enemies";
+import { generateEnemy, lostSoul } from "@/components/game/combat/registry/enemies";
 import { LostSoul } from "@/components/game/models/mixamo/LostSoul";
-import {
-  MIDDLE_ROOM,
-  HALLWAY_TWO,
-  STARTING_ROOM,
-} from "@/components/game/Rooms/constants";
-import { allWalls, gate, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
+import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM } from "@/components/game/Rooms/constants";
+import { gate, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Vector3 } from "three";
 
@@ -29,35 +22,27 @@ export const middleRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(2), gate(4), wall(34)], roomWidth)
+      runs: resolveRuns([wall(2), gate(5, { id: "", to: HALLWAY_TWO }), wall(33)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(2), gate(4), wall(34)], roomWidth)
+      runs: resolveRuns([wall(2), gate(5, { id: "", to: STARTING_ROOM }), wall(33)], roomWidth),
     },
     east: {
       direction: "east",
-      runs: resolveRuns([wall(roomLength)], roomLength)
+      runs: resolveRuns([wall(roomLength)], roomLength),
     },
     west: {
       direction: "west",
-      runs: resolveRuns([wall(roomLength)], roomLength)
+      runs: resolveRuns([wall(roomLength)], roomLength),
     },
   },
   roomObjects: [],
   encounters: [
     {
       encounterEnemies: [generateEnemy(lostSoul)],
-      position: [
-        lostSoulStartingPos.x + 1,
-        lostSoulStartingPos.y + 1,
-        lostSoulStartingPos.z + 1,
-      ],
-      rotation: [
-        lostSoulStartingRot.x,
-        lostSoulStartingRot.y,
-        lostSoulStartingRot.z,
-      ],
+      position: [lostSoulStartingPos.x + 1, lostSoulStartingPos.y + 1, lostSoulStartingPos.z + 1],
+      rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
       entityId: "LostSoul2",
       afterPlayerVictory: REMOVE_ENCOUNTER,
     },
@@ -71,8 +56,4 @@ export const middleRoom: RoomConfig = {
       Model: LostSoul,
     },
   ],
-  connections: {
-    south: HALLWAY_TWO,
-    north: STARTING_ROOM,
-  },
 };

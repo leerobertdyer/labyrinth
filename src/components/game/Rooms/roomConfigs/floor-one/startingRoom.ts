@@ -1,12 +1,11 @@
 import { REMOVE_ENCOUNTER } from "@/app/constants";
-import { narrationStartingRoom, shopkeeperCharacter, startingRoomPrompt } from "@/components/game/characters/Shopkeeper/prompts";
 import Shopkeeper from "@/components/game/characters/Shopkeeper/Shopkeeper";
 import { generateEnemy, ShopKeeperOne } from "@/components/game/combat/registry/enemies";
 import { BannerRed } from "@/components/game/models/kenney/fantasyTown/banner-red";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { TorchQ } from "@/components/game/models/quaternius/Torch";
 import { HALLWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
-import { allWalls, gate, placeObjects, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
+import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
 
@@ -77,7 +76,7 @@ export const startingRoom: RoomConfig = {
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(18), gate(4), wall(3)], roomWidth),
+      runs: resolveRuns([wall(17), gate(5, {id: "F1_startingRoom_south", to: HALLWAY_ONE}), wall(3)], roomWidth),
     },
     east: {
       direction: "east",
@@ -94,22 +93,22 @@ export const startingRoom: RoomConfig = {
     ...torches,
   ],
   triggers: [
-    {
-      id: "STARTING_ROOM_INITIAL_TALK_TRIGGER",
-      event: {
-        type: "START_TALKING",
-        conversation: {
-          npcId: "shopkeeper",
-          prompt: startingRoomPrompt,
-          systemPrompt: shopkeeperCharacter,
-          narration: narrationStartingRoom,
-        },
-      },
-      collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
-      position: [0, 0, 10],
-      rotation: [0, 0, 0],
-      onlyOnce: true,
-    },
+    // {
+    //   id: "STARTING_ROOM_INITIAL_TALK_TRIGGER",
+    //   event: {
+    //     type: "START_TALKING",
+    //     conversation: {
+    //       npcId: "shopkeeper",
+    //       prompt: startingRoomPrompt,
+    //       systemPrompt: shopkeeperCharacter,
+    //       narration: narrationStartingRoom,
+    //     },
+    //   },
+    //   collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
+    //   position: [0, 0, 10],
+    //   rotation: [0, 0, 0],
+    //   onlyOnce: true,
+    // },
   ],
   encounters: [
     {
@@ -130,7 +129,4 @@ export const startingRoom: RoomConfig = {
       Model: Shopkeeper,
     },
   ],
-  connections: {
-    south: HALLWAY_ONE,
-  },
 };

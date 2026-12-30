@@ -8,6 +8,7 @@ export type GameContext = {
   player: Player;
   room: string;
   memoryPiles?: MemoryPiles;
+  lockedDoors: string[];
   encounter: EncounterConfig;
   triggeredEvents: string[]
   conversation: ConversationTrigger;

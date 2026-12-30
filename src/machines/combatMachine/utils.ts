@@ -14,15 +14,15 @@ export function applyExperienceGain(player: Player, gainedXp: number): Player {
 }
 
 export function getPlayerLevel(totalXp: number): number {
-  if (totalXp >= 1200) return 4;
-  if (totalXp >= 800) return 3;
-  if (totalXp >= 300) return 2;
+  if (totalXp >= 2500) return 4;
+  if (totalXp >= 1200) return 3;
+  if (totalXp >= 500) return 2;
   return 1;
 }
 
 export function levelUp(p: Player) {
   p.health += 5;
-  p.unspentPoints += 5;
+  p.unspentPoints += 3;
   return p;
 }
 

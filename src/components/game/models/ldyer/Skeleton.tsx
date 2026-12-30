@@ -60,70 +60,62 @@ export function Skeleton(props: JSX.IntrinsicElements["group"]) {
   const group = useRef<THREE.Group | null>(null);
   const { scene, animations } = useGLTF("/models/ldyer/Skeleton.glb");
   const clone = React.useMemo(() => SkeletonUtils.clone(scene), [scene]);
-  const { nodes, materials } = useGraph(clone) as unknown as GLTFResult;
+  const { nodes } = useGraph(clone) as unknown as GLTFResult;
   const { actions } = useAnimations(animations, group);
 
   const boneMaterial = <meshStandardMaterial color="#FFFFFF" roughness={0.8} />;
 
   return (
     <group ref={group} {...props} dispose={null}>
-        <group name="Armature" rotation={[Math.PI / 2, 0, 0]} scale={0.01}>
-          <primitive object={nodes.mixamorigHips} />
-          <primitive object={nodes.neutral_bone} />
+      <group name="Armature" rotation={[Math.PI / 2, 0, 0]} scale={0.01}>
+        <primitive object={nodes.mixamorigHips} />
+        <primitive object={nodes.neutral_bone} />
 
-          {/* skull */}
-          <mesh geometry={nodes.Skull.geometry}>{boneMaterial}</mesh>
+        {/* skull */}
+        <mesh geometry={nodes.Skull.geometry}>{boneMaterial}</mesh>
 
-          {/* torso */}
-          <mesh geometry={nodes.Ribs002.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Hip.geometry}>{boneMaterial}</mesh>
+        {/* torso */}
+        <mesh geometry={nodes.Ribs002.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Hip.geometry}>{boneMaterial}</mesh>
 
-          {/* left arm */}
-          <mesh geometry={nodes.Left_Shoulder.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Arm.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Forearm.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Hand.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Thumb.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Index.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Middle.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Pinky.geometry}>{boneMaterial}</mesh>
+        {/* left arm */}
+        <mesh geometry={nodes.Left_Shoulder.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Arm.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Forearm.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Hand.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Thumb.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Index.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Middle.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Pinky.geometry}>{boneMaterial}</mesh>
 
-          {/* right arm */}
-          <mesh geometry={nodes.Right_Shoulder.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Arm.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Forearm.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Wrist.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Thumb.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Index_Finger.geometry}>
-            {boneMaterial}
-          </mesh>
-          <mesh geometry={nodes.Right_Middle_Finger.geometry}>
-            {boneMaterial}
-          </mesh>
-          <mesh geometry={nodes.Right_Pinky.geometry}>{boneMaterial}</mesh>
+        {/* right arm */}
+        <mesh geometry={nodes.Right_Shoulder.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Arm.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Forearm.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Wrist.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Thumb.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Index_Finger.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Middle_Finger.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Pinky.geometry}>{boneMaterial}</mesh>
 
-          {/* left leg */}
-          <mesh geometry={nodes.Left_Upper_Leg.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Leg.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Foot.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Toe_Base.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Left_Toe_End.geometry}>{boneMaterial}</mesh>
+        {/* left leg */}
+        <mesh geometry={nodes.Left_Upper_Leg.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Leg.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Foot.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Toe_Base.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Left_Toe_End.geometry}>{boneMaterial}</mesh>
 
-          {/* right leg */}
-          <mesh geometry={nodes.Right_Upper_Leg.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Leg.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Foot.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Toe_Base.geometry}>{boneMaterial}</mesh>
-          <mesh geometry={nodes.Right_Toe_End.geometry}>{boneMaterial}</mesh>
+        {/* right leg */}
+        <mesh geometry={nodes.Right_Upper_Leg.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Leg.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Foot.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Toe_Base.geometry}>{boneMaterial}</mesh>
+        <mesh geometry={nodes.Right_Toe_End.geometry}>{boneMaterial}</mesh>
 
-          {/* original skin — hidden */}
-          {/* <skinnedMesh name="MAW" geometry={nodes.MAW.geometry} material={materials.MAW_MAT} skeleton={nodes.MAW.skeleton} /> */}
-        </group>
-        <directionalLight
-          position={[0, 0, 0]}
-          color="#12ffa0"
-          intensity={2}
-        />
+        {/* original skin — hidden */}
+        {/* <skinnedMesh name="MAW" geometry={nodes.MAW.geometry} material={materials.MAW_MAT} skeleton={nodes.MAW.skeleton} /> */}
+      </group>
+      <directionalLight position={[0, 7, 10]} color="#420601" intensity={300} />
     </group>
   );
 }

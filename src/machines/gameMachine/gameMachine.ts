@@ -33,6 +33,7 @@ export const gameMachine = gameSetup.createMachine({
     player: input?.player,
     canDescend: false,
     currentLevel: "floorOne",
+    lockedDoors: ["F1_hallwayOne_south"],
     triggeredEvents: [],
     room: "start",
     encounter: {} as EncounterConfig,
@@ -118,7 +119,10 @@ export const gameMachine = gameSetup.createMachine({
           }),
         },
         DESCEND_LEVEL: {
-          guard: ({ context, event }) => !context.canDescend && context.currentLevel !== event.level,
+          guard: ({ context, event }) => {
+            console.log("Inside DESCEND_LEVEL GUARD", { context, event });
+            return !context.canDescend && context.currentLevel !== event.level;
+          },
           actions: [
             assign({
               canDescend: false,
@@ -126,7 +130,7 @@ export const gameMachine = gameSetup.createMachine({
               room: "startingRoom",
               // TODO: award xp, runes, lore, maybe amnesia, etc...
             }),
-            emit(({ event }) => ({ type: "TELEPORT_PLAYER", level: event.level })),
+            emit(({ event }) => ({ type: "TELEPORT_PLAYER", level: event.level, roomId: "startingRoom" })),
           ],
         },
       },

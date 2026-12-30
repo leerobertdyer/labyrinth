@@ -19,13 +19,14 @@ export default function RoomManager() {
   const room = getRoom(currentLevel, currentRoomId);
   const player = state.context.player;
 
-  const handleGateEnter = (direction: Direction) => {
+  const handleGateEnter = (to: string) => {
     const destinationId = resolvePortal({
       level: currentLevel,
       from: currentRoomId,
-      exit: direction,
+      to,
       amnesia: player.amnesia,
     });
+    console.log("handleGateEnter: ", { destinationId, currentLevel, currentRoomId, to, context: state.context });
     if (!destinationId) return;
     transitionTo(destinationId);
     setTimeout(() => teleportPlayer(STARTING_POINT), 0);
@@ -69,9 +70,10 @@ export default function RoomManager() {
       console.log("TRIGGERED ON frontend roommanager: ", { level, roomId });
       const resolvedRoom = roomId ? roomId : "startingRoom";
       transitionTo(resolvedRoom);
+      setTimeout(() => teleportPlayer(STARTING_POINT), 0);
     });
     return () => sub.unsubscribe();
-  }, [actor, transitionTo]);
+  }, [actor, transitionTo, teleportPlayer]);
 
   if (!room) return null;
 
@@ -85,6 +87,7 @@ export default function RoomManager() {
   return (
     <group>
       <Room
+        id={room.id}
         width={room.width}
         length={room.length}
         scale={room.scale}

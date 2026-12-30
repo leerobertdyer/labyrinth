@@ -2,8 +2,8 @@ import { REMOVE_ENCOUNTER } from "@/app/constants";
 import { generateEnemy, skeleton } from "@/components/game/combat/registry/enemies";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { Skeleton } from "@/components/game/models/ldyer/Skeleton";
-import { HALLWAY_ONE, HALLWAY_TWO, STAIRWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
-import { allWalls, gate, placeObjects, resolveRuns, wall, wallsWithGate } from "@/components/game/Rooms/roomUtils";
+import { HALLWAY_ONE, HALLWAY_TWO, STAIRWAY_ONE } from "@/components/game/Rooms/constants";
+import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
 
@@ -24,7 +24,7 @@ const barrels = placeObjects(
   ],
 );
 
-const skeletonStartingPos = new Vector3(-1.25, 0.1, roomWidth - 3);
+const skeletonStartingPos = new Vector3(0, 0.1, roomWidth);
 const skeletonStartingRot = new Vector3(0, Math.PI, 0);
 
 export const hallwayOne: RoomConfig = {
@@ -40,7 +40,7 @@ export const hallwayOne: RoomConfig = {
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(3), gate(4), wall(6)], roomWidth),
+      runs: resolveRuns([wall(3), gate(7, { id: "F1_hallwayOne_south", to: STAIRWAY_ONE }), wall(3)], roomWidth),
     },
     east: {
       direction: "east",
@@ -48,7 +48,7 @@ export const hallwayOne: RoomConfig = {
     },
     west: {
       direction: "west",
-      runs: resolveRuns([wall(13), gate(4), wall(13)], roomLength),
+      runs: resolveRuns([wall(12), gate(5, { id: "F1_hallwayOne_west", to: HALLWAY_TWO }), wall(13)], roomLength),
     },
   },
   roomObjects: [...barrels],
@@ -70,8 +70,4 @@ export const hallwayOne: RoomConfig = {
       Model: Skeleton,
     },
   ],
-  connections: {
-    south: STAIRWAY_ONE,
-    west: HALLWAY_TWO,
-  },
 };

@@ -115,14 +115,11 @@ export const stairwayOne: RoomConfig = {
         level: "floorTwo",
       },
       collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
-      position: [0, 0, 10],
+      position: [0, 0, 73],
       rotation: [0, 0, 0],
       onlyOnce: true,
     },
   ],
   encounters: [],
   entities: [],
-  connections: {
-    down: THE_INN_BETWEEN,
-  },
 };

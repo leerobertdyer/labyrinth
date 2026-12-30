@@ -1,25 +1,24 @@
 import { RANDOM_ROOM_ADDITIONAL_CHANCE } from "@/app/constants";
 import { ROOMS } from "@/components/game/Rooms/roomRegistry";
-import { Direction } from "@/components/game/types";
 
 export type RoomId = keyof typeof ROOMS;
 
 interface IResolvePortal {
   level: string;
   from: RoomId;
-  exit: Direction;
+  to: RoomId;
   amnesia?: number;
 }
 
-export function resolvePortal({ level, from, exit, amnesia = 0 }: IResolvePortal): RoomId | undefined {
-  const roomsInFloow = ROOMS[level];
-  const intended = roomsInFloow.find((room) => room.id === from)?.connections?.[exit];
+export function resolvePortal({ level, from, to, amnesia = 0 }: IResolvePortal): RoomId | undefined {
+  const roomsInFloor = ROOMS[level];
+  const intended = roomsInFloor.find((room) => room.id === to);
   if (!intended) return undefined;
 
   const misfireChance = amnesia / 100; // Direct percent based on amnesia
-  if (Math.random() + RANDOM_ROOM_ADDITIONAL_CHANCE >= misfireChance) return intended;
+  if (Math.random() + RANDOM_ROOM_ADDITIONAL_CHANCE >= misfireChance) return intended.id;
 
-  return getRandomRoomId([intended, from]) ?? intended;
+  return getRandomRoomId([intended.id, from]) ?? intended.id;
 }
 
 function getRandomRoomId(excluded: RoomId[]): RoomId | undefined {

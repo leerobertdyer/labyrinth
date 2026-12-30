@@ -15,10 +15,11 @@ export function invisibleWall(n: number): Segment {
   };
 }
 
-export function gate(n: number): Segment {
+export function gate(n: number, args: { id: string; to: string }): Segment {
   return {
     type: "gate",
     length: n,
+    ...args,
   };
 }
 
@@ -40,14 +41,10 @@ export function resolveRuns(segments: Segment[], totalLength: number): SegmentRu
     const prev = runs[runs.length - 1];
     if (prev && prev.type === s.type)
       prev.end += s.length; // merge neighbors of the same type
-    else runs.push({ type: s.type, start: position, end: position + s.length });
+    else runs.push({ start: position, end: position + s.length, ...s });
     position += s.length;
   }
   return runs;
-}
-
-export function runsToSlots(runs: SegmentRun[]): SlotType[] {
-  return runs.flatMap((r) => Array<SlotType>(r.end - r.start).fill(r.type));
 }
 
 export function placeObjects(base: Omit<IRoomObjects, "pos">, positions: Vector3[]): IRoomObjects[] {

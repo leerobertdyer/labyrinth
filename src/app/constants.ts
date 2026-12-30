@@ -44,7 +44,7 @@ export const startingPlayer: Player = {
   image: "/sprites/Hero.png",
   isDefending: false,
   inventory: [],
-  unspentPoints: 5,
+  unspentPoints: 0,
 };
 
 export const REMOVE_ENCOUNTER = "REMOVE_ENCOUNTER";

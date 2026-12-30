@@ -1,6 +1,7 @@
 // General Game Types
 
 import { Enemy } from "@/components/game/combat/types";
+import { RoomId } from "@/components/game/Rooms/resolvePortal";
 import { TriggerEventProps } from "@/components/game/TriggerEvent/TriggerEvent";
 import { ComponentType } from "react";
 import { AnimationClip, Euler, Vector3 } from "three";
@@ -18,13 +19,14 @@ export type IRoomObjects = {
 };
 
 export type IRoom = {
+  id: RoomId;
   width: number; // east-west amount of WallEdges (x axis)
   length: number; // north-south amount of WallEdges (z axis)
   tileSize: number; // individual tile size
   edges?: WallEdge[]; // optional — default to all walls if omitted
   scale?: Vector3; // optional scale for walls/doors/ceiling height
   showRoof?: boolean; // optional flag to show sky or not
-  onGateEnter?: (direction: Direction) => void; // trigger teleport | room exit
+  onGateEnter?: (to: string) => void; // trigger teleport | room exit
   triggers?: TriggerEventProps[];
 };
 export type Direction = "north" | "south" | "east" | "west";
@@ -33,9 +35,17 @@ export type WallEdge = {
   runs: SegmentRun[];
 };
 
-export type SlotType = "wall" | "gate" | "empty" | "invisible";
-export type Segment = { type: SlotType; length: number };
-export type SegmentRun = { type: SlotType; start: number; end: number };
+type PlainSegment = { type: "wall" | "invisible" | "empty"; length: number };
+
+type GateSegment = {
+  type: "gate";
+  length: number;
+  id: string;
+  to: string; // destination room
+};
+export type Segment = PlainSegment | GateSegment;
+export type SegmentRun = { type: SlotType; start: number; end: number, id?: string, to?: string };
+export type SlotType = Segment["type"];
 
 export type EncounterConfig = {
   encounterEnemies: Enemy[];
@@ -51,13 +61,6 @@ export type RoomConfig = Omit<IRoom, "edges"> & {
   roomObjects: IRoomObjects[];
   encounters: EncounterConfig[];
   entities: Entities[]; // Npcs | Enemies | Encounter Objects | Models
-  connections: {
-    north?: string; // what room each gate leads to eg "northern-starting-hall"
-    south?: string;
-    east?: string;
-    west?: string;
-    down?: string; // For stairs
-  };
 };
 
 export type Entities = {
