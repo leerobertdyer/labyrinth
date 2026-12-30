@@ -1,5 +1,4 @@
-import { REMOVE_ENCOUNTER } from "@/app/constants";
-import { generateEnemy, lostSoul } from "@/components/game/combat/registry/enemies";
+import { lostSoul2Character, lostSoul2Prompt, lostSoulNarration } from "@/components/game/characters/Shopkeeper/prompts";
 import { LostSoul } from "@/components/game/models/mixamo/LostSoul";
 import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM } from "@/components/game/Rooms/constants";
 import { gate, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
@@ -22,11 +21,11 @@ export const middleRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(2), gate(5, { id: "", to: HALLWAY_TWO }), wall(33)], roomWidth),
+      runs: resolveRuns([wall(2), gate(5, { id: "", to: STARTING_ROOM }), wall(33)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(2), gate(5, { id: "", to: STARTING_ROOM }), wall(33)], roomWidth),
+      runs: resolveRuns([wall(2), gate(5, { id: "", to: HALLWAY_TWO }), wall(33)], roomWidth),
     },
     east: {
       direction: "east",
@@ -39,13 +38,13 @@ export const middleRoom: RoomConfig = {
   },
   roomObjects: [],
   encounters: [
-    {
-      encounterEnemies: [generateEnemy(lostSoul)],
-      position: [lostSoulStartingPos.x + 1, lostSoulStartingPos.y + 1, lostSoulStartingPos.z + 1],
-      rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
-      entityId: "LostSoul2",
-      afterPlayerVictory: REMOVE_ENCOUNTER,
-    },
+    // { // TODO: Make this only activate from conversation battle trigger not by stepping into them
+    //   encounterEnemies: [generateEnemy(lostSoul)],
+    //   position: [lostSoulStartingPos.x + 1, lostSoulStartingPos.y + 1, lostSoulStartingPos.z + 1],
+    //   rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
+    //   entityId: "LostSoul2",
+    //   afterPlayerVictory: REMOVE_ENCOUNTER,
+    // },
   ],
   entities: [
     {
@@ -54,6 +53,24 @@ export const middleRoom: RoomConfig = {
       rotation: lostSoulStartingRot,
       modelScale: 1.5,
       Model: LostSoul,
+    },
+  ],
+  triggers: [
+    {
+      id: "STAR_RIDDLE_ONE",
+      event: {
+        type: "START_TALKING",
+        conversation: {
+          npcId: "lostSoul2",
+          prompt: lostSoul2Prompt,
+          systemPrompt: lostSoul2Character,
+          narration: lostSoulNarration,
+        },
+      },
+      collider: { shape: "cuboid", args: [1, 4, 0.5], position: lostSoulStartingPos },
+      position: [lostSoulStartingPos.x, lostSoulStartingPos.y, lostSoulStartingPos.z],
+      rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
+      onlyOnce: false,
     },
   ],
 };

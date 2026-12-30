@@ -1,11 +1,11 @@
 import { useRef } from "react";
 import { RigidBody, CuboidCollider } from "@react-three/rapier";
 import { useGameMachine } from "@/contexts/GameMachineContext";
-import type { Vector3Tuple, EulerTuple } from "three";
+import { Vector3Tuple, EulerTuple, Vector3 } from "three";
 import { GameEvent } from "@/machines/gameMachine/types";
 
 type TriggerShape =
-  | { shape: "cuboid"; args: [number, number, number] } // half-extents: [w, h, d]
+  | { shape: "cuboid"; args: [number, number, number]; position?: Vector3 } // half-extents: [w, h, d]
   | { shape: "plane"; args: [number, number] }; // half-extents: [w, d], height ~= 0
 // TODO add more shapes?
 
@@ -21,13 +21,16 @@ export type TriggerEventProps = {
 };
 
 export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
-  const [state, send] = useGameMachine();
+  const [, send, actor] = useGameMachine();
   const isInContactRef = useRef(false);
 
   const colliderArgs =
     t.collider.shape === "plane"
       ? [t.collider.args[0], 0.05, t.collider.args[1]] // thin cuboid acts as a plane
       : t.collider.args;
+  const colliderPos = t.collider.shape === "plane" ? new Vector3(0) : t.collider.position;
+  const matches = (other: { rigidBodyObject?: { userData?: { type?: string } } | null }) =>
+    !t.filterType || other.rigidBodyObject?.userData?.type === t.filterType;
 
   return (
     <RigidBody
@@ -36,21 +39,17 @@ export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
       position={t.position}
       rotation={t.rotation}
       onIntersectionEnter={({ other }) => {
-        if (t.filterType && other.rigidBodyObject?.userData?.type !== t.filterType) return;
-        if (t.onlyOnce && state.context.triggeredEvents.includes(t.id)) return;
-        if (!isInContactRef.current) {
-          isInContactRef.current = true;
-          if (t.onlyOnce) send({ type: "TRIGGER_FIRED", id: t.id });
-          send(t.event);
-        }
+        if (!matches(other) || isInContactRef.current) return;
+        if (t.onlyOnce && actor.getSnapshot().context.triggeredEvents.includes(t.id)) return;
+        isInContactRef.current = true;
+        if (t.onlyOnce) send({ type: "TRIGGER_FIRED", id: t.id });
+        send(t.event);
       }}
       onIntersectionExit={({ other }) => {
-        if (other.rigidBodyObject?.userData?.type === t.filterType) {
-          isInContactRef.current = false;
-        }
+        if (matches(other)) isInContactRef.current = false;
       }}
     >
-      <CuboidCollider args={colliderArgs as [number, number, number]} />
+      <CuboidCollider args={colliderArgs as [number, number, number]} position={colliderPos} />
       {t.children}
     </RigidBody>
   );

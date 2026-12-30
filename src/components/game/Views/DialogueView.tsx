@@ -127,12 +127,20 @@ export default function DialogueView({ conversation }: { conversation: Conversat
             </div>
           </>
         ) : (
-          <button
-            onClick={() => setShowNext(true)}
-            className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-          >
-            Continue
-          </button>
+          <div className="flex items-center justify-center gap-4 mt-4">
+            <button
+              onClick={() => handleLeaveConversation()}
+              className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
+            >
+              Leave
+            </button>
+            <button
+              onClick={() => setShowNext(true)}
+              className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
+            >
+              Talk
+            </button>
+          </div>
         )}
       </div>
     </div>

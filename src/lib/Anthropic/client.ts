@@ -1,7 +1,7 @@
 import { MessageParam } from "@anthropic-ai/sdk/resources.js";
 
 export async function sendPrompt(history: MessageParam[], systemPrompt: string) {
-  const liveChatOn = process.env.LIVE_CHAT_ON;
+  const liveChatOn = process.env.NEXT_PUBLIC_LIVE_CHAT_ON;
   if (liveChatOn) {
     const response = await fetch("/api/chat", {
       method: "POST",
