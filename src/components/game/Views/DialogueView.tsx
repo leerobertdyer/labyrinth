@@ -1,3 +1,5 @@
+import Btn from "@/components/game/Btns/Btn";
+import { generateEnemy, ShopKeeperOne } from "@/components/game/combat/registry/enemies";
 import Shop from "@/components/game/Shop/Shop";
 import { useGameMachine } from "@/contexts/GameMachineContext";
 import { sendPrompt } from "@/lib/Anthropic/client";
@@ -9,34 +11,37 @@ export default function DialogueView({ conversation }: { conversation: Conversat
 
   const [npcDialogue, setNpcDialogue] = useState<string | null>(null);
   const [playerDialogue, setPlayerDialogue] = useState("");
-  const [showNext, setShowNext] = useState(false);
+  const [showDialogue, setShowDialogue] = useState(false);
   const [loading, setLoading] = useState(false);
   const [canShowShop, setCanShowShop] = useState(false);
 
   const [history, setHistory] = useState<{ role: "user" | "assistant"; content: string }[]>([{ role: "user", content: conversation.prompt }]);
+  const { shopItems } = conversation;
 
-  useEffect(() => {
-    const initialMessage = {
-      role: "user" as const,
-      content: conversation.prompt,
-    };
+  const initialMessage = {
+    role: "user" as const,
+    content: conversation.prompt,
+  };
 
-    async function initiateDialogue() {
-      try {
-        const resp = await sendPrompt([initialMessage], conversation.systemPrompt);
-        const dialogue = resp.reply.text;
+  async function initiateDialogue() {
+    setShowDialogue(true);
+    try {
+      const resp = await sendPrompt([initialMessage], conversation.systemPrompt);
+      const dialogue = resp.reply.text;
 
-        setNpcDialogue(dialogue);
-        setHistory([initialMessage, { role: "assistant" as const, content: dialogue }]);
-      } catch (error) {
-        console.error("Failed to fetch initial dialogue:", error);
-      } finally {
-        setLoading(false);
-      }
+      setNpcDialogue(dialogue);
+      setHistory([initialMessage, { role: "assistant" as const, content: dialogue }]);
+    } catch (error) {
+      console.error("Failed to fetch initial dialogue:", error);
+      setShowDialogue(false);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    initiateDialogue();
-  }, [conversation.prompt, conversation.systemPrompt]);
+  function initiateCombat() {
+    if (conversation.encounter) send({ type: "ENTER_COMBAT", encounter: conversation.encounter });
+  }
 
   function handleLeaveConversation() {
     setHistory([]);
@@ -77,10 +82,10 @@ export default function DialogueView({ conversation }: { conversation: Conversat
   const shopOpen = state.matches({ playing: { talking: { shopping: "open" } } });
   return (
     <div id="mainWindow" className={`absolute inset-0 z-1000 bg-black/05 flex flex-col items-center justify-around`}>
-      {shopOpen ? <Shop /> : <div className="w-full h-32"></div>}
-      <div id="chatbox" className="bg-black/70 text-amber-200 w-180 aspect-ratio-2/1 flex flex-col items-center justify-center p-8 mb-20 rounded-sm">
-        {!showNext && <p className="text-gray-400 italic max-w-120 whitespace-prewrap">{conversation.narration}</p>}
-        {showNext ? (
+      {shopOpen && shopItems ? <Shop shopItems={shopItems} /> : <div className="w-full h-32"></div>}
+      <div id="chatbox" className="bg-black/80 text-amber-200 w-180 aspect-ratio-2/1 flex flex-col items-center justify-center p-8 mb-20 rounded-sm">
+        {!showDialogue && <p className="text-gray-400 italic max-w-120 whitespace-prewrap">{conversation.narration}</p>}
+        {showDialogue ? (
           <>
             {npcDialogue && (
               <div className="overflow-y-scroll">
@@ -98,48 +103,19 @@ export default function DialogueView({ conversation }: { conversation: Conversat
                 value={playerDialogue}
                 onChange={(e) => setPlayerDialogue(e.target.value)}
               />
-              <div id="convoBtns" className="w-full flex justify-around items-center mt-2">
-                <button
-                  id="leaveConvoBtn"
-                  className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-                  onClick={handleLeaveConversation}
-                >
-                  Leave
-                </button>
-                {canShowShop && !shopOpen && (
-                  <button
-                    id="showShop"
-                    className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-                    onClick={() => handleOpenShop}
-                  >
-                    Open Shop
-                  </button>
-                )}
-                <button
-                  id="playerRespondBtn"
-                  disabled={loading}
-                  className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-                  onClick={handleResponse}
-                >
-                  Respond
-                </button>
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Btn theme="DARK" text="Leave" onClick={() => handleLeaveConversation()} />
+                {canShowShop && !shopOpen && <Btn theme="DARK" text="Shop" onClick={() => handleOpenShop()} />}
+                <Btn theme="DARK" text="Respond" onClick={handleResponse} />
+                <Btn theme="RED" text="Fight!" onClick={() => initiateCombat()} />
               </div>
             </div>
           </>
         ) : (
           <div className="flex items-center justify-center gap-4 mt-4">
-            <button
-              onClick={() => handleLeaveConversation()}
-              className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-            >
-              Leave
-            </button>
-            <button
-              onClick={() => setShowNext(true)}
-              className="w-25 rounded-sm border-2 border-white p-3 cursor-pointer hover:bg-white hover:text-black text-amber-400"
-            >
-              Talk
-            </button>
+            <Btn theme="DARK" text="Leave" onClick={() => handleLeaveConversation()} />
+            <Btn theme="DARK" text="Talk" onClick={() => initiateDialogue()} />
+            <Btn theme="RED" text="Fight!" onClick={() => initiateCombat()} />
           </div>
         )}
       </div>

@@ -1,10 +1,11 @@
 // General Game Types
 
-import { Enemy } from "@/components/game/combat/types";
+import { Enemy, ShopListing } from "@/components/game/combat/types";
 import { RoomId } from "@/components/game/Rooms/resolvePortal";
 import { TriggerEventProps } from "@/components/game/TriggerEvent/TriggerEvent";
+import { GameEvent } from "@/machines/gameMachine/types";
 import { ComponentType } from "react";
-import { AnimationClip, Euler, Vector3 } from "three";
+import { AnimationClip, Euler, Vector3, Vector3Tuple } from "three";
 
 export type GLTFAction = AnimationClip & {
   name: string;
@@ -44,38 +45,39 @@ type GateSegment = {
   to: string; // destination room
 };
 export type Segment = PlainSegment | GateSegment;
-export type SegmentRun = { type: SlotType; start: number; end: number, id?: string, to?: string };
+export type SegmentRun = { type: SlotType; start: number; end: number; id?: string; to?: string };
 export type SlotType = Segment["type"];
 
 export type EncounterConfig = {
+  id: string;
   encounterEnemies: Enemy[];
-  position: [number, number, number];
-  rotation: [number, number, number];
   entityId: string;
-  afterPlayerDefeat?: string; // TODO: Make union type
-  afterPlayerVictory?: string; // TODO: Make union type
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  afterPlayerDefeat?: GameEvent;
+  afterPlayerVictory?: GameEvent;
 };
+
 export type RoomConfig = Omit<IRoom, "edges"> & {
   id: string;
   edges: { north: WallEdge; south: WallEdge; east: WallEdge; west: WallEdge };
   roomObjects: IRoomObjects[];
-  encounters: EncounterConfig[];
-  entities: Entities[]; // Npcs | Enemies | Encounter Objects | Models
+  entities: Entity[]; // Npcs | Enemies | Encounter Objects | Models
 };
 
-export type Entities = {
+export type Entity = {
   id: string;
   position: Vector3;
   rotation: Vector3;
   modelScale: number;
+  colliderArgs?: Vector3Tuple;
+  triggers?: TriggerEventProps[];
+  encounterEnemies?: Enemy[];
+  afterPlayerDefeat?: GameEvent;
+  afterPlayerVictory?: GameEvent;
   Model: ComponentType<{
     position: Vector3;
     rotation: [number, number, number];
     scale: number;
   }>;
-  // name
-  // prompt: EntityPrompt // the initial prompt for conversation injection
-  // alignment: Alignment // Whether they are friend foe or confused
-  // amnesia: number // may be cool to have the same amnesia status that main character does
-  // stats: CombatStats
 };

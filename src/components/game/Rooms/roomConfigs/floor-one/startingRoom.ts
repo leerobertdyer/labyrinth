@@ -1,4 +1,4 @@
-import { REMOVE_ENCOUNTER } from "@/app/constants";
+import { narrationStartingRoom, shopkeeperCharacter, startingRoomPrompt } from "@/components/game/characters/Shopkeeper/prompts";
 import Shopkeeper from "@/components/game/characters/Shopkeeper/Shopkeeper";
 import { generateEnemy, ShopKeeperOne } from "@/components/game/combat/registry/enemies";
 import { BannerRed } from "@/components/game/models/kenney/fantasyTown/banner-red";
@@ -62,6 +62,7 @@ const torches = placeObjects(
 
 const shopkeeperStartingPos = new Vector3(1, 0, 17);
 const shopkeeperStartingRot = new Vector3(0, Math.PI, 0);
+export const f1StartingRoomEncounterId = "F1_startingRoom_shopkeeper";
 
 export const startingRoom: RoomConfig = {
   id: STARTING_ROOM,
@@ -76,7 +77,7 @@ export const startingRoom: RoomConfig = {
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(17), gate(5, {id: "F1_startingRoom_south", to: HALLWAY_ONE}), wall(3)], roomWidth),
+      runs: resolveRuns([wall(17), gate(5, { id: "F1_startingRoom_south", to: HALLWAY_ONE }), wall(3)], roomWidth),
     },
     east: {
       direction: "east",
@@ -87,42 +88,40 @@ export const startingRoom: RoomConfig = {
       runs: resolveRuns([wall(roomLength)], roomLength),
     },
   },
-  roomObjects: [
-    ...barrels,
-    ...banners,
-    ...torches,
-  ],
-  triggers: [
-    // {
-    //   id: "STARTING_ROOM_INITIAL_TALK_TRIGGER",
-    //   event: {
-    //     type: "START_TALKING",
-    //     conversation: {
-    //       npcId: "shopkeeper",
-    //       prompt: startingRoomPrompt,
-    //       systemPrompt: shopkeeperCharacter,
-    //       narration: narrationStartingRoom,
-    //     },
-    //   },
-    //   collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
-    //   position: [0, 0, 10],
-    //   rotation: [0, 0, 0],
-    //   onlyOnce: true,
-    // },
-  ],
-  encounters: [
-    {
-      encounterEnemies: [generateEnemy(ShopKeeperOne)],
-      position: [shopkeeperStartingPos.x, shopkeeperStartingPos.y, shopkeeperStartingPos.z],
-      rotation: [shopkeeperStartingRot.x, shopkeeperStartingRot.y, shopkeeperStartingRot.z],
-      entityId: "shopkeeper",
-      // afterPlayerDefeat: REMOVE_ENCOUNTER,
-      afterPlayerVictory: REMOVE_ENCOUNTER,
-    },
-  ],
+  roomObjects: [...barrels, ...banners, ...torches],
+  triggers: [],
   entities: [
     {
       id: "shopkeeper",
+      triggers: [
+        {
+          id: "F1_STARTING_ROOM_SHOPKEEPER",
+          event: {
+            type: "START_TALKING",
+            conversation: {
+              npcId: "shopkeeper",
+              prompt: startingRoomPrompt,
+              systemPrompt: shopkeeperCharacter,
+              narration: narrationStartingRoom,
+              encounter: {
+                id: f1StartingRoomEncounterId,
+                encounterEnemies: [generateEnemy(ShopKeeperOne)],
+                position: [shopkeeperStartingPos.x, shopkeeperStartingPos.y, shopkeeperStartingPos.z],
+                rotation: [shopkeeperStartingRot.x, shopkeeperStartingRot.y, shopkeeperStartingRot.z],
+                entityId: "shopkeeper",
+                afterPlayerDefeat: { type: "REMOVE_ENCOUNTER", encounterId: f1StartingRoomEncounterId },
+                afterPlayerVictory: { type: "REMOVE_ENCOUNTER", encounterId: f1StartingRoomEncounterId },
+              },
+              shopItems: [
+                { itemId: "heal-body", stock: 5, price: 5 },
+                { itemId: "heal-mind", stock: 2, price: 5 },
+              ],
+            },
+          },
+          collider: { shape: "cuboid", args: [4, roomScale.y / 2, 4] },
+          onlyOnce: false,
+        },
+      ],
       position: shopkeeperStartingPos,
       rotation: shopkeeperStartingRot,
       modelScale: 2.5,

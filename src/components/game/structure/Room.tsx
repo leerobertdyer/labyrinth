@@ -8,6 +8,7 @@ import { Direction, IRoom, WallEdge } from "@/components/game/types";
 import { resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { Gate } from "@/components/game/models/Gate";
 import { useGameMachine } from "@/contexts/GameMachineContext";
+import { GATE_OFFSET } from "@/app/constants";
 
 const EDGE_ROTATIONS: Record<string, [number, number, number]> = {
   north: [0, 0, 0],
@@ -186,7 +187,6 @@ export default function Room({
             if (!to || !onGateEnter) return null;
             const { args, position } = calculateArgsAndPos(edge, start, end);
             const [ox, oy, oz] = offsetPastEdge(edge.direction, GATE_SENSOR_DEPTH);
-            console.log("INside resolvedEdges for gate sensor in room", { edge, start, end, to, id });
 
             return (
               <RigidBody key={id} type="fixed" colliders={false} position={[position[0] + ox, position[1] + oy, position[2] + oz]}>

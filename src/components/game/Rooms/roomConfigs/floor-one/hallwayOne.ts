@@ -1,4 +1,4 @@
-import { REMOVE_ENCOUNTER } from "@/app/constants";
+import {} from "@/app/constants";
 import { generateEnemy, skeleton } from "@/components/game/combat/registry/enemies";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { Skeleton } from "@/components/game/models/ldyer/Skeleton";
@@ -26,6 +26,7 @@ const barrels = placeObjects(
 
 const skeletonStartingPos = new Vector3(0, 0.1, roomWidth);
 const skeletonStartingRot = new Vector3(0, Math.PI, 0);
+const encounterId = "F1_hallwayOne_skeleton";
 
 export const hallwayOne: RoomConfig = {
   id: HALLWAY_ONE,
@@ -52,20 +53,37 @@ export const hallwayOne: RoomConfig = {
     },
   },
   roomObjects: [...barrels],
-  encounters: [
-    {
-      encounterEnemies: [generateEnemy(skeleton)],
-      position: [skeletonStartingPos.x + 1, skeletonStartingPos.y + 1, skeletonStartingPos.z + 1],
-      rotation: [skeletonStartingRot.x, skeletonStartingRot.y, skeletonStartingRot.z],
-      entityId: "Skeleton",
-      afterPlayerVictory: REMOVE_ENCOUNTER,
-    },
-  ],
+
   entities: [
     {
       id: "Skeleton",
       position: skeletonStartingPos,
       rotation: skeletonStartingRot,
+      triggers: [
+        {
+          id: "F1_STARTING_ROOM_SHOPKEEPER",
+          event: {
+            type: "START_TALKING",
+            conversation: {
+              npcId: "skeleton",
+              prompt: "Disparage this intruder. Let them know you guard the gate and will never let them past.",
+              systemPrompt: skeleton.systemPrompt,
+              narration: "A skeleton. Perhaps, a skeleton key, but maybe more is needed to unbar the way.",
+              encounter: {
+                id: encounterId,
+                encounterEnemies: [generateEnemy(skeleton)],
+                position: [skeletonStartingPos.x + 1, skeletonStartingPos.y + 1, skeletonStartingPos.z + 1],
+                rotation: [skeletonStartingRot.x, skeletonStartingRot.y, skeletonStartingRot.z],
+                entityId: "Skeleton",
+                afterPlayerVictory: { type: "REMOVE_ENCOUNTER", encounterId: encounterId },
+              },
+              shopItems: [],
+            },
+          },
+          collider: { shape: "cuboid", args: [4, 4, 4] },
+          onlyOnce: false,
+        },
+      ],
       modelScale: 1.5,
       Model: Skeleton,
     },

@@ -24,6 +24,12 @@ const gameSetup = setup({
       memoryPiles: {},
       room: STARTING_ROOM,
     }),
+    storeEncounter: assign({
+      encounter: ({ event }) => {
+        assertEvent(event, "ENTER_COMBAT");
+        return event.encounter;
+      },
+    }),
   },
 });
 
@@ -33,6 +39,7 @@ export const gameMachine = gameSetup.createMachine({
     player: input?.player,
     canDescend: false,
     currentLevel: "floorOne",
+    completed: [],
     lockedDoors: ["F1_hallwayOne_south"],
     triggeredEvents: [],
     room: "start",
@@ -133,14 +140,21 @@ export const gameMachine = gameSetup.createMachine({
             emit(({ event }) => ({ type: "TELEPORT_PLAYER", level: event.level, roomId: "startingRoom" })),
           ],
         },
+        ADD_ENCOUNTERS: {
+          actions: assign({
+            completed: ({ context, event }) => [...context.completed, ...event.encounters],
+          }),
+        },
+        REMOVE_ENCOUNTER: {
+          actions: assign({
+            completed: ({ context, event }) => [...context.completed.filter((e) => e !== event.encounterId)],
+          }),
+        },
       },
       states: {
         exploring: {
           on: {
-            ENTER_COMBAT: {
-              actions: assign({ encounter: ({ event }) => event.encounter }),
-              target: "inCombat",
-            },
+            ENTER_COMBAT: { actions: "storeEncounter", target: "inCombat" },
             START_TALKING: {
               actions: assign({
                 conversation: ({ event }) => event.conversation,
@@ -161,6 +175,7 @@ export const gameMachine = gameSetup.createMachine({
             OFFER_SHOP: {
               target: ".shopping",
             },
+            ENTER_COMBAT: { actions: "storeEncounter", target: "inCombat" },
           },
           states: {
             chat: {},

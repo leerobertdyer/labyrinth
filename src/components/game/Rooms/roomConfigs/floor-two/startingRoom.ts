@@ -1,12 +1,11 @@
-import { REMOVE_ENCOUNTER } from "@/app/constants";
 import { narrationStartingRoom, shopkeeperCharacter, startingRoomPrompt } from "@/components/game/characters/Shopkeeper/prompts";
 import Shopkeeper from "@/components/game/characters/Shopkeeper/Shopkeeper";
 import { generateEnemy, ShopKeeperOne } from "@/components/game/combat/registry/enemies";
 import { BannerRed } from "@/components/game/models/kenney/fantasyTown/banner-red";
 import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
 import { TorchQ } from "@/components/game/models/quaternius/Torch";
-import { HALLWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
-import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
+import { STARTING_ROOM } from "@/components/game/Rooms/constants";
+import { placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
 
@@ -63,6 +62,7 @@ const torches = placeObjects(
 
 const shopkeeperStartingPos = new Vector3(1, 0, 17);
 const shopkeeperStartingRot = new Vector3(0, Math.PI, 0);
+const encounterId = "F2_startingRoom_shopkeeper";
 
 export const startingRoom: RoomConfig = {
   id: STARTING_ROOM,
@@ -88,11 +88,7 @@ export const startingRoom: RoomConfig = {
       runs: resolveRuns([wall(roomLength)], roomLength),
     },
   },
-  roomObjects: [
-    ...barrels,
-    ...banners,
-    ...torches,
-  ],
+  roomObjects: [...barrels, ...banners, ...torches],
   triggers: [
     {
       id: "STARTING_ROOM_INITIAL_TALK_TRIGGER",
@@ -103,22 +99,21 @@ export const startingRoom: RoomConfig = {
           prompt: startingRoomPrompt,
           systemPrompt: shopkeeperCharacter,
           narration: narrationStartingRoom,
+          encounter: {
+            id: encounterId,
+            encounterEnemies: [generateEnemy(ShopKeeperOne)],
+            position: [shopkeeperStartingPos.x, shopkeeperStartingPos.y, shopkeeperStartingPos.z],
+            rotation: [shopkeeperStartingRot.x, shopkeeperStartingRot.y, shopkeeperStartingRot.z],
+            entityId: "shopkeeper",
+            afterPlayerDefeat: { type: "REMOVE_ENCOUNTER", encounterId: encounterId },
+            afterPlayerVictory: { type: "REMOVE_ENCOUNTER", encounterId: encounterId },
+          },
         },
       },
       collider: { shape: "cuboid", args: [roomWidth * 0.5, roomScale.y, 1] },
       position: [0, 0, 10],
       rotation: [0, 0, 0],
       onlyOnce: true,
-    },
-  ],
-  encounters: [
-    {
-      encounterEnemies: [generateEnemy(ShopKeeperOne)],
-      position: [shopkeeperStartingPos.x, shopkeeperStartingPos.y, shopkeeperStartingPos.z],
-      rotation: [shopkeeperStartingRot.x, shopkeeperStartingRot.y, shopkeeperStartingRot.z],
-      entityId: "shopkeeper",
-      // afterPlayerDefeat: REMOVE_ENCOUNTER,
-      afterPlayerVictory: REMOVE_ENCOUNTER,
     },
   ],
   entities: [
@@ -130,7 +125,4 @@ export const startingRoom: RoomConfig = {
       Model: Shopkeeper,
     },
   ],
-  connections: {
-    south: HALLWAY_ONE,
-  },
 };

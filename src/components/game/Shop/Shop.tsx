@@ -1,9 +1,12 @@
 import { getItem } from "@/components/game/combat/itemsCatalog";
+import { ShopListing } from "@/components/game/combat/types";
 import { useGameMachine } from "@/contexts/GameMachineContext";
 
-export default function Shop() {
-  const [state, send] = useGameMachine();
-  const items = state.context.shopListings;
+interface IShop {
+  shopItems: ShopListing[];
+}
+export default function Shop({ shopItems }: IShop) {
+  const [, send] = useGameMachine();
 
   function handlePurchase(itemId: string) {
     send({ type: "BUY_ITEM", itemId });
@@ -17,7 +20,7 @@ export default function Shop() {
     <div className="min-w-160 h-32 overflow-y-scroll bg-black/80 rounded-md border-white flex flex-col items-center justify-around">
       SHOP
       <div>
-        {items?.map((i) => {
+        {shopItems?.map((i) => {
           const fullItem = getItem(i.itemId);
           return (
             <div key={i.itemId} className="w-full border-y-2 border-amber-500 flex justify-between items-center p-2">

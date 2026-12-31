@@ -6,15 +6,16 @@ export type MemoryPiles = Record<RoomId, number>;
 
 export type GameContext = {
   player: Player;
-  room: string;
+  room: string; // roomId
   memoryPiles?: MemoryPiles;
   lockedDoors: string[];
   encounter: EncounterConfig;
-  triggeredEvents: string[]
+  triggeredEvents: string[];
   conversation: ConversationTrigger;
   shopListings: ShopListing[];
   currentLevel: string;
   canDescend: boolean;
+  completed: string[]; // encounterIds | triggerIds | ...
 };
 
 export type GameEvent =
@@ -25,9 +26,11 @@ export type GameEvent =
   | { type: "PLAYER_HIT"; damage: number }
   | { type: "ENTER_COMBAT"; encounter: EncounterConfig }
   | { type: "LEAVE_COMBAT"; player: Player }
+  | { type: "ADD_ENCOUNTERS"; encounters: string[] }
+  | { type: "REMOVE_ENCOUNTER"; encounterId: string }
   | { type: "VICTORY"; player: Player }
   | { type: "DEFEAT" }
-  | { type: "DESCEND_LEVEL", level: string }
+  | { type: "DESCEND_LEVEL"; level: string }
   | { type: "PAUSE" }
   | { type: "UNPAUSE" }
   | { type: "RESPAWN"; room: string }
@@ -42,7 +45,7 @@ export type GameEvent =
 
 export type GameEmit =
   | { type: "FLASH_SCREEN"; color: string; intensity: number }
-  | { type: "TELEPORT_PLAYER"; level: string; roomId?: string;}
+  | { type: "TELEPORT_PLAYER"; level: string; roomId?: string }
   | { type: "BATTLE_WON"; encounter: EncounterConfig }
   | { type: "BATTLE_LOST"; encounter: EncounterConfig };
 
@@ -50,6 +53,8 @@ export type ConversationTrigger = {
   npcId: string;
   prompt: string; // Immediate prompt for npc to begin talking
   systemPrompt: string; // NPC character and background
+  encounter?: EncounterConfig
   greeting?: string; // optional hardcoded first line before AI takes over
   narration?: string; // optional setup text for story (also useful for buying time for model response)
+  shopItems?: ShopListing[];
 };

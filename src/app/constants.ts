@@ -47,11 +47,10 @@ export const startingPlayer: Player = {
   unspentPoints: 0,
 };
 
-export const REMOVE_ENCOUNTER = "REMOVE_ENCOUNTER";
 export const MOVE_NPC = "MOVE_NPC";
 export const REMOVE_NPC = "REMOVE_NPC";
 export const SHOW_NPC = "SHOW_NPC";
-
+export const GATE_OFFSET = 1.6
 export const LEVEL_THRESHOLDS = {
   1: 0,
   2: 1000,

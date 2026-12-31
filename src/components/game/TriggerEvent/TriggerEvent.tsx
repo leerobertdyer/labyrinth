@@ -1,12 +1,10 @@
 import { useRef } from "react";
-import { RigidBody, CuboidCollider } from "@react-three/rapier";
+import { RigidBody, CuboidCollider, CollisionTarget } from "@react-three/rapier";
 import { useGameMachine } from "@/contexts/GameMachineContext";
-import { Vector3Tuple, EulerTuple, Vector3 } from "three";
+import { Vector3Tuple, EulerTuple } from "three";
 import { GameEvent } from "@/machines/gameMachine/types";
 
-type TriggerShape =
-  | { shape: "cuboid"; args: [number, number, number]; position?: Vector3 } // half-extents: [w, h, d]
-  | { shape: "plane"; args: [number, number] }; // half-extents: [w, d], height ~= 0
+type TriggerShape = { shape: "cuboid"; args: Vector3Tuple };
 // TODO add more shapes?
 
 export type TriggerEventProps = {
@@ -23,21 +21,14 @@ export type TriggerEventProps = {
 export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
   const [, send, actor] = useGameMachine();
   const isInContactRef = useRef(false);
-
-  const colliderArgs =
-    t.collider.shape === "plane"
-      ? [t.collider.args[0], 0.05, t.collider.args[1]] // thin cuboid acts as a plane
-      : t.collider.args;
-  const colliderPos = t.collider.shape === "plane" ? new Vector3(0) : t.collider.position;
-  const matches = (other: { rigidBodyObject?: { userData?: { type?: string } } | null }) =>
-    !t.filterType || other.rigidBodyObject?.userData?.type === t.filterType;
+  const matches = (other: CollisionTarget) => !t.filterType || other.rigidBodyObject?.userData?.type === t.filterType;
 
   return (
     <RigidBody
       type="fixed"
-      sensor // <-- key: no physics response, just overlap events
-      position={t.position}
-      rotation={t.rotation}
+      sensor
+      position={t.position ?? [0, 0, 0]}
+      rotation={t.rotation ?? [0, 0, 0]}
       onIntersectionEnter={({ other }) => {
         if (!matches(other) || isInContactRef.current) return;
         if (t.onlyOnce && actor.getSnapshot().context.triggeredEvents.includes(t.id)) return;
@@ -49,7 +40,7 @@ export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
         if (matches(other)) isInContactRef.current = false;
       }}
     >
-      <CuboidCollider args={colliderArgs as [number, number, number]} position={colliderPos} />
+      <CuboidCollider args={t.collider.args} position={[0, 0, 0]} />
       {t.children}
     </RigidBody>
   );
@@ -57,21 +48,12 @@ export default function TriggerEvent({ t }: { t: TriggerEventProps }) {
 
 /* EXAMPLES
 
-// Invisible room transition line
-<TriggerEvent
-  event={{ type: "ENTER_NEXT_ROOM", roomId: "dungeon-2" }} // TODO - perhaps this would be better than my store?
-  position={[0, 1, -10]}
-  collider={{ shape: "plane", args: [5, 2] }}
-/>
+// NPC use it for bump to talk:
 
-// NPC bump-to-talk
-<TriggerEvent
-  event={{ type: "START_DIALOGUE", npcId: "merchant" }}
-  position={npc.position}
-  collider={{ shape: "cuboid", args: [0.8, 1, 0.8] }}
->
-  <MerchantMesh />
-</TriggerEvent>
+<Model ... >
+  <TriggerEvent
+  event={{ type: "START_TALKING", conversation: state.context.conversation}}
+  position={{[0, 0, 0]}}
 
 // Auto-pickup item
 <TriggerEvent

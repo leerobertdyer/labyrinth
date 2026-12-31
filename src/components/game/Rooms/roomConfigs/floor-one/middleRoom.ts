@@ -1,4 +1,5 @@
 import { lostSoul2Character, lostSoul2Prompt, lostSoulNarration } from "@/components/game/characters/Shopkeeper/prompts";
+import { generateEnemy, lostSoul } from "@/components/game/combat/registry/enemies";
 import { LostSoul } from "@/components/game/models/mixamo/LostSoul";
 import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM } from "@/components/game/Rooms/constants";
 import { gate, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
@@ -10,6 +11,7 @@ const roomWidth = 40;
 
 const lostSoulStartingPos = new Vector3(0, 0.1, 3);
 const lostSoulStartingRot = new Vector3(0, Math.PI, 0);
+const encounterId = "F1_LOST_SOUL_ENCOUNTER";
 
 export const middleRoom: RoomConfig = {
   id: MIDDLE_ROOM,
@@ -37,15 +39,6 @@ export const middleRoom: RoomConfig = {
     },
   },
   roomObjects: [],
-  encounters: [
-    // { // TODO: Make this only activate from conversation battle trigger not by stepping into them
-    //   encounterEnemies: [generateEnemy(lostSoul)],
-    //   position: [lostSoulStartingPos.x + 1, lostSoulStartingPos.y + 1, lostSoulStartingPos.z + 1],
-    //   rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
-    //   entityId: "LostSoul2",
-    //   afterPlayerVictory: REMOVE_ENCOUNTER,
-    // },
-  ],
   entities: [
     {
       id: "LostSoul2",
@@ -65,9 +58,17 @@ export const middleRoom: RoomConfig = {
           prompt: lostSoul2Prompt,
           systemPrompt: lostSoul2Character,
           narration: lostSoulNarration,
+          encounter: {
+            id: encounterId,
+            encounterEnemies: [generateEnemy(lostSoul)],
+            position: [lostSoulStartingPos.x + 1, lostSoulStartingPos.y + 1, lostSoulStartingPos.z + 1],
+            rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
+            entityId: "LostSoul2",
+            afterPlayerVictory: { type: "REMOVE_ENCOUNTER", encounterId: encounterId },
+          },
         },
       },
-      collider: { shape: "cuboid", args: [1, 4, 0.5], position: lostSoulStartingPos },
+      collider: { shape: "cuboid", args: [2, 4, 2] },
       position: [lostSoulStartingPos.x, lostSoulStartingPos.y, lostSoulStartingPos.z],
       rotation: [lostSoulStartingRot.x, lostSoulStartingRot.y, lostSoulStartingRot.z],
       onlyOnce: false,
