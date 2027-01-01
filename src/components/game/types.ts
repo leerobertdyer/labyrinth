@@ -1,6 +1,6 @@
 // General Game Types
 
-import { Enemy, ShopListing } from "@/components/game/combat/types";
+import { Enemy } from "@/components/game/combat/types";
 import { RoomId } from "@/components/game/Rooms/resolvePortal";
 import { TriggerEventProps } from "@/components/game/TriggerEvent/TriggerEvent";
 import { GameEvent } from "@/machines/gameMachine/types";

@@ -28,7 +28,6 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   },
   setResetView: (fn) => set({ resetView: fn }),
   teleportPlayer: (spawnPoint, yaw = Math.PI) => {
-    console.log("QUEUEING TELEPORT", { spawnPoint, yaw });
     pendingTeleport.current = spawnPoint.clone();
     get().resetView?.(yaw);
   },

@@ -1,23 +1,18 @@
-import { STARTING_POINT } from "@/app/constants";
-import { STARTING_ROOM } from "@/components/game/Rooms/constants";
 import { RoomId } from "@/components/game/Rooms/resolvePortal";
 import { useGameMachine } from "@/contexts/GameMachineContext";
-import { usePlayerStore } from "@/stores/usePlayerStore";
-import { useRoomStore } from "@/stores/useRoomStore";
+import { useSelector } from "@xstate/react";
 
 interface IDeathScreen {
-  room: RoomId;
+  room?: RoomId;
   gameOver: boolean;
 }
-export default function DeathScreen({ room = "startingRoom", gameOver }: IDeathScreen) {
-  const [, send] = useGameMachine();
-  const { currentRoomId, transitionTo } = useRoomStore();
-  const { teleportPlayer } = usePlayerStore();
+export default function DeathScreen({ room, gameOver }: IDeathScreen) {
+  const [, send, actor] = useGameMachine();
+
+  const currentRoomId = useSelector(actor, (s) => s.context.room);
 
   function handleClick() {
-    send(gameOver ? { type: "GAME_OVER" } : { type: "RESPAWN", room: currentRoomId });
-    transitionTo(STARTING_ROOM);
-    setTimeout(() => teleportPlayer(STARTING_POINT), 0);
+    send(gameOver ? { type: "GAME_OVER" } : { type: "RESPAWN", room: room ?? currentRoomId });
   }
 
   return (

@@ -29,6 +29,11 @@ const gameSetup = setup({
         assertEvent(event, "ENTER_COMBAT");
         return event.encounter;
       },
+      room: ({ context, event }) => {
+        assertEvent(event, "ENTER_COMBAT");
+        if (event.roomId) return event.roomId;
+        else return context.room;
+      },
     }),
   },
 });
@@ -42,7 +47,7 @@ export const gameMachine = gameSetup.createMachine({
     completed: [],
     lockedDoors: ["F1_hallwayOne_south"],
     triggeredEvents: [],
-    room: "start",
+    room: STARTING_ROOM,
     encounter: {} as EncounterConfig,
     conversation: {} as ConversationTrigger,
     shopListings: [

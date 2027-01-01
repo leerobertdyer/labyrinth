@@ -24,7 +24,7 @@ export type GameEvent =
   | { type: "NEW_GAME" }
   | { type: "TRIGGER_FIRED"; id: string }
   | { type: "PLAYER_HIT"; damage: number }
-  | { type: "ENTER_COMBAT"; encounter: EncounterConfig }
+  | { type: "ENTER_COMBAT"; encounter: EncounterConfig, roomId?: RoomId }
   | { type: "LEAVE_COMBAT"; player: Player }
   | { type: "ADD_ENCOUNTERS"; encounters: string[] }
   | { type: "REMOVE_ENCOUNTER"; encounterId: string }
