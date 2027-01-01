@@ -8,6 +8,7 @@ import React from 'react'
 import { useGLTF } from '@react-three/drei'
 import { GLTF } from 'three-stdlib'; 
 import { GLTFAction } from '@/components/game/types'
+import { useLitMaterials } from '@/components/game/models/useLitMaterials';
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -27,12 +28,13 @@ type GLTFResult = GLTF & {
 
 export function Roof(props: React.ComponentProps<'group'>) {
   const { nodes, materials } = useGLTF('/models/kenney/retroMedieval/roof.glb') as unknown as GLTFResult
+  const lit = useLitMaterials(materials)
   return (
     <group {...props} dispose={null}>
-      <mesh geometry={nodes.roof_2.geometry} material={materials.planks} />
-      <mesh geometry={nodes.roof_3.geometry} material={materials.roof} />
-      <mesh geometry={nodes.roof_4.geometry} material={materials.bricks} />
-      <mesh geometry={nodes.roof_5.geometry} material={materials.stones} />
+      <mesh geometry={nodes.roof_2.geometry} material={lit.planks} />
+      <mesh geometry={nodes.roof_3.geometry} material={lit.roof} />
+      <mesh geometry={nodes.roof_4.geometry} material={lit.bricks} />
+      <mesh geometry={nodes.roof_5.geometry} material={lit.stones} />
     </group>
   )
 }

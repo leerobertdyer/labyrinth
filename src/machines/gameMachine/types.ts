@@ -41,6 +41,7 @@ export type GameEvent =
   | { type: "EXIT_SHOP" }
   | { type: "BUY_ITEM"; itemId: string }
   | { type: "COMBAT_LOST" }
+  | { type: "CHANGE_ROOM"; roomId: RoomId }
   | { type: "GAME_OVER" };
 
 export type GameEmit =
@@ -53,7 +54,7 @@ export type ConversationTrigger = {
   npcId: string;
   prompt: string; // Immediate prompt for npc to begin talking
   systemPrompt: string; // NPC character and background
-  encounter?: EncounterConfig
+  encounter?: EncounterConfig;
   greeting?: string; // optional hardcoded first line before AI takes over
   narration?: string; // optional setup text for story (also useful for buying time for model response)
   shopItems?: ShopListing[];

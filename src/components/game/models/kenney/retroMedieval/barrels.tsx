@@ -9,6 +9,7 @@ import { useGLTF } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
 import { GLTFAction } from "@/components/game/types";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import { useLitMaterials } from "@/components/game/models/useLitMaterials";
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -19,18 +20,20 @@ type GLTFResult = GLTF & {
     barrel: THREE.MeshBasicMaterial;
     planks: THREE.MeshBasicMaterial;
   };
-  animations: GLTFAction[]; 
+  animations: GLTFAction[];
 };
 
 export function Barrels(props: React.ComponentProps<"group">) {
-  const { nodes, materials } = useGLTF(
-    "/models/kenney/retroMedieval/barrels.glb",
-  ) as unknown as GLTFResult;
+  const { nodes, materials } = useGLTF("/models/kenney/retroMedieval/barrels.glb") as unknown as GLTFResult;
+  const lit = useLitMaterials(materials)
+
   return (
     <group {...props} dispose={null}>
-        <CuboidCollider args={[.5, .5, .35]} position={[0, 0, 0]} restitution={0}/>
-        <mesh geometry={nodes.barrels_2.geometry} material={materials.barrel} />
-        <mesh geometry={nodes.barrels_3.geometry} material={materials.planks} />
+      <RigidBody type="fixed" colliders={false}>
+        <CuboidCollider args={[0.3, 0.5, 0.25]} position={[0, 0, 0]} restitution={0} />
+        <mesh geometry={nodes.barrels_2.geometry} material={lit.barrel} />
+        <mesh geometry={nodes.barrels_3.geometry} material={lit.planks} />
+      </RigidBody>
     </group>
   );
 }

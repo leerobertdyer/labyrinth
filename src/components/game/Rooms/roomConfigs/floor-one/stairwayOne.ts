@@ -91,11 +91,11 @@ export const stairwayOne: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(roomWidth)], roomWidth),
+      runs: resolveRuns([noWall(roomWidth)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([noWall(roomWidth)], roomWidth),
+      runs: resolveRuns([wall(roomWidth)], roomWidth),
     },
     east: {
       direction: "east",
@@ -120,6 +120,5 @@ export const stairwayOne: RoomConfig = {
       onlyOnce: true,
     },
   ],
-  encounters: [],
   entities: [],
 };

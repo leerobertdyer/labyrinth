@@ -1,4 +1,5 @@
 import { Player } from "@/components/game/combat/types";
+import { Direction } from "@/components/game/types";
 import { Vector3 } from "three";
 
 export const explorationControls = [
@@ -21,7 +22,7 @@ export const STARTING_POINT = new Vector3(0, 0.1, -8);
 export const BLUE = "#3983c4";
 export const RED = "#b5040f";
 
-export const JUMP_STRENGTH = 8;
+export const JUMP_STRENGTH = 9;
 export const GROUND_RAY_LENGTH = 0.35;
 export const GROUND_RAY_ORIGIN_OFFSET = 0.05;
 
@@ -50,7 +51,7 @@ export const startingPlayer: Player = {
 export const MOVE_NPC = "MOVE_NPC";
 export const REMOVE_NPC = "REMOVE_NPC";
 export const SHOW_NPC = "SHOW_NPC";
-export const GATE_OFFSET = 1.6
+export const GATE_OFFSET = .6;
 export const LEVEL_THRESHOLDS = {
   1: 0,
   2: 1000,

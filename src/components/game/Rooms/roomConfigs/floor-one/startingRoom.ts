@@ -57,7 +57,23 @@ const torches = placeObjects(
     scale: new Vector3(2, 2, 2),
     Model: TorchQ,
   },
-  [new Vector3(roomWidth / 4 - 3, 0.1, roomLength / 2 - 1), new Vector3(-roomWidth / 4 + 5, 0.1, roomLength / 2 - 1)],
+  [
+    // North Wall
+    new Vector3(roomWidth / 4 - 3, 0.1, roomLength / 2 - 1),
+    new Vector3(-roomWidth / 4 + 5, 0.1, roomLength / 2 - 1),
+
+    // Second Row
+    new Vector3(-roomWidth / 2 + 1.5, 0.1, roomLength / 4),
+    new Vector3(roomWidth / 2 - 1.5, 0.1, roomLength / 4),
+
+    // Third Row
+    new Vector3(-roomWidth / 2 + 1.5, 0.1, -roomLength / 2 + 12),
+    new Vector3(roomWidth / 2 - 1.5, 0.1, -roomLength / 2 + 12),
+
+    // South Wall
+    new Vector3(-roomWidth / 2 + 3, 5, -roomLength / 2 + 1),
+    new Vector3(roomWidth / 2 - 3, 5, -roomLength / 2 + 1),
+  ],
 );
 
 const shopkeeperStartingPos = new Vector3(1, 0, 17);
@@ -73,11 +89,11 @@ export const startingRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(roomWidth)], roomWidth),
+      runs: resolveRuns([wall(3), gate(5, { id: "F1_startingRoom_north", to: HALLWAY_ONE }), wall(17)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(17), gate(5, { id: "F1_startingRoom_south", to: HALLWAY_ONE }), wall(3)], roomWidth),
+      runs: resolveRuns([wall(roomWidth)], roomWidth),
     },
     east: {
       direction: "east",

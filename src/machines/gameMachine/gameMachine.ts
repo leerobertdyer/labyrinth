@@ -86,6 +86,11 @@ export const gameMachine = gameSetup.createMachine({
     playing: {
       initial: "exploring",
       on: {
+        CHANGE_ROOM: {
+          actions: assign({
+            room: ({ event }) => event.roomId,
+          }),
+        },
         FLASH_SCREEN: {
           actions: emit(({ event }) => ({
             type: "FLASH_SCREEN",

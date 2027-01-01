@@ -1,5 +1,5 @@
 import { TorchQ } from "@/components/game/models/quaternius/Torch";
-import { MIDDLE_ROOM, HALLWAY_TWO } from "@/components/game/Rooms/constants";
+import { MIDDLE_ROOM, HALLWAY_TWO, RANDOM_ROOM } from "@/components/game/Rooms/constants";
 import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
@@ -13,7 +13,7 @@ const torches = placeObjects(
     scale: new Vector3(2, 2, 2),
     Model: TorchQ,
   },
-  [new Vector3(4, 0.1, roomLength / 2 - 1.5), new Vector3(-4, 0.1, roomLength / 2 - 1.5)],
+  [new Vector3(4, 3.1, roomLength / 2 - 4.5), new Vector3(-4, 3.1, roomLength / 2 - 4.5)],
 );
 
 export const hallwayTwo: RoomConfig = {
@@ -25,11 +25,11 @@ export const hallwayTwo: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(2), gate(5, { id: "F1_hallwayTwo_north", to: HALLWAY_TWO }), wall(3)], roomWidth),
+      runs: resolveRuns([wall(2), gate(6, { id: "F1_hallwayTwo_north", to: MIDDLE_ROOM }), wall(2)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(2), gate(5, { id: "F1_hallwayTwo_south", to: MIDDLE_ROOM }), wall(3)], roomWidth),
+      runs: resolveRuns([wall(2), gate(5, { id: "F1_hallwayTwo_south", to: RANDOM_ROOM }), wall(3)], roomWidth),
     },
     east: {
       direction: "east",
@@ -41,6 +41,5 @@ export const hallwayTwo: RoomConfig = {
     },
   },
   roomObjects: [...torches],
-  encounters: [],
   entities: [],
 };

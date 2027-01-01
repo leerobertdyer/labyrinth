@@ -17,6 +17,7 @@ export type IRoomObjects = {
   rotation: Euler;
   Model: ComponentType<{ position: Vector3; scale?: Vector3; rotation: Euler }>;
   onColide?: () => void;
+  props?: Record<string, unknown>
 };
 
 export type IRoom = {

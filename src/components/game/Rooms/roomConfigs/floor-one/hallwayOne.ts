@@ -1,8 +1,8 @@
-import {} from "@/app/constants";
 import { generateEnemy, skeleton } from "@/components/game/combat/registry/enemies";
-import { Barrels } from "@/components/game/models/kenney/retroMedieval/barrels";
+import { Gate } from "@/components/game/models/Gate";
 import { Skeleton } from "@/components/game/models/ldyer/Skeleton";
-import { HALLWAY_ONE, HALLWAY_TWO, STAIRWAY_ONE } from "@/components/game/Rooms/constants";
+import { TorchQ } from "@/components/game/models/quaternius/Torch";
+import { HALLWAY_ONE, HALLWAY_TWO, RANDOM_ROOM, STAIRWAY_ONE, STARTING_ROOM } from "@/components/game/Rooms/constants";
 import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Euler, Vector3 } from "three";
@@ -10,21 +10,26 @@ import { Euler, Vector3 } from "three";
 const roomLength = 30;
 const roomWidth = 13;
 
-const barrels = placeObjects(
+const torches = placeObjects(
   {
     rotation: new Euler(0, Math.PI / 2, 0),
-    scale: new Vector3(4, 4, 4),
-    Model: Barrels,
+    scale: new Vector3(1, 1, 1),
+    Model: TorchQ,
   },
-  [
-    new Vector3(roomWidth / 2 - 1, 0.1, 0),
-    new Vector3(roomWidth / 2 - 1, 0.1, 3),
-    new Vector3(roomWidth / 2 - 1, 0.1, 6),
-    new Vector3(roomWidth / 2 - 1, 0.1, -3),
-  ],
+  [new Vector3(roomWidth / 2 - 1.5, 4, 5.5), new Vector3(-5, 4, 5.5)],
 );
 
-const skeletonStartingPos = new Vector3(0, 0.1, roomWidth);
+const barredGate = placeObjects(
+  {
+    rotation: new Euler(0, 0, 0),
+    scale: new Vector3(16, 8, 2.5),
+    Model: Gate,
+    props: { locked: true },
+  },
+  [new Vector3(0, 0.1, roomLength / 2 - 8)],
+);
+
+const skeletonStartingPos = new Vector3(0, 0.1, roomWidth - 2);
 const skeletonStartingRot = new Vector3(0, Math.PI, 0);
 const encounterId = "F1_hallwayOne_skeleton";
 
@@ -37,22 +42,25 @@ export const hallwayOne: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(roomWidth)], roomWidth),
+      runs: resolveRuns([wall(3), gate(7, { id: "F1_hallwayOne_south", to: STAIRWAY_ONE }), wall(3)], roomWidth),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(3), gate(7, { id: "F1_hallwayOne_south", to: STAIRWAY_ONE }), wall(3)], roomWidth),
+      runs: resolveRuns([wall(roomWidth)], roomWidth),
     },
     east: {
       direction: "east",
-      runs: resolveRuns([wall(roomLength)], roomLength),
+      runs: resolveRuns([wall(18), gate(5, { id: "F1_hallwayOne_east", to: HALLWAY_TWO }), wall(7)], roomLength),
     },
     west: {
       direction: "west",
-      runs: resolveRuns([wall(12), gate(5, { id: "F1_hallwayOne_west", to: HALLWAY_TWO }), wall(13)], roomLength),
+      runs: resolveRuns(
+        [wall(7), gate(5, { id: "F1_hallwayOne_west", to: RANDOM_ROOM }), wall(18)],
+        roomLength,
+      ),
     },
   },
-  roomObjects: [...barrels],
+  roomObjects: [...torches, ...barredGate],
 
   entities: [
     {
@@ -80,7 +88,7 @@ export const hallwayOne: RoomConfig = {
               shopItems: [],
             },
           },
-          collider: { shape: "cuboid", args: [4, 4, 4] },
+          collider: { shape: "cuboid", args: [4, 4, 2] },
           onlyOnce: false,
         },
       ],

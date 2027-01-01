@@ -1,9 +1,9 @@
 import { getRoom } from "@/components/game/Rooms/roomRegistry";
 import Room from "@/components/game/structure/Room";
-import { EncounterConfig, Entity, IRoomObjects } from "@/components/game/types";
-import { CuboidCollider } from "@react-three/rapier";
+import { Entity, IRoomObjects } from "@/components/game/types";
+import { RigidBody } from "@react-three/rapier";
 import { STARTING_POINT } from "../../../app/constants";
-import React, { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { useGameMachine } from "@/contexts/GameMachineContext";
 import { useRoomStore } from "@/stores/useRoomStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
@@ -26,8 +26,8 @@ export default function RoomManager() {
       to,
       amnesia: player.amnesia,
     });
-    // console.log("handleGateEnter: ", { destinationId, currentLevel, currentRoomId, to, context: state.context });
     if (!destinationId) return;
+    send({ type: "CHANGE_ROOM", roomId: destinationId });
     transitionTo(destinationId);
     setTimeout(() => teleportPlayer(STARTING_POINT), 0);
   };
@@ -48,6 +48,7 @@ export default function RoomManager() {
     const sub = actor.on("TELEPORT_PLAYER", ({ roomId, level }) => {
       console.log("TRIGGERED ON frontend roommanager: ", { level, roomId });
       const resolvedRoom = roomId ? roomId : "startingRoom";
+      send({ type: "CHANGE_ROOM", roomId: resolvedRoom });
       transitionTo(resolvedRoom);
       setTimeout(() => teleportPlayer(STARTING_POINT), 0);
     });
@@ -62,6 +63,7 @@ export default function RoomManager() {
   return (
     <group>
       <Room
+        key={room.id}
         id={room.id}
         width={room.width}
         length={room.length}
@@ -78,11 +80,15 @@ export default function RoomManager() {
       {roomObjects &&
         roomObjects.map((o: IRoomObjects, i) => {
           const Model = o.Model;
-          return <Model key={i} position={o.pos} scale={o.scale} rotation={o.rotation} />;
+          return (
+            <RigidBody key={`${room.id}-obj-${i}`} type="fixed" colliders={false}>
+              <Model position={o.pos} scale={o.scale} rotation={o.rotation} {...o.props} />
+            </RigidBody>
+          );
         })}
       {activeEntities?.map((entity) => (
-          <Npc key={entity.id} entity={entity} completed={completed} />
-        ))}
+        <Npc key={entity.id} entity={entity} completed={completed} />
+      ))}
     </group>
   );
 }

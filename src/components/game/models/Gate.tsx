@@ -9,6 +9,7 @@ import { useGLTF } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
 import { GLTFAction } from "@/components/game/types";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import { useLitMaterials } from "@/components/game/models/useLitMaterials";
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -38,89 +39,91 @@ type GLTFResult = GLTF & {
 
 export function Gate({ locked = false, ...props }: JSX.IntrinsicElements["group"] & { locked?: boolean }) {
   const { nodes, materials } = useGLTF("/models/kenney/retroMedieval/gate.glb") as unknown as GLTFResult;
+  const lit = useLitMaterials(materials);
+
   return (
     <group {...props} dispose={null}>
       <RigidBody type="fixed" colliders="trimesh">
-        <mesh geometry={nodes["wall-fortified-gate_1"].geometry} material={materials.planks} />
-        <mesh geometry={nodes["wall-fortified-gate_2"].geometry} material={materials.stones} />
-        <mesh geometry={nodes["wall-fortified-gate_3"].geometry} material={materials.bricks} />
+        <mesh geometry={nodes["wall-fortified-gate_1"].geometry} material={lit.planks} />
+        <mesh geometry={nodes["wall-fortified-gate_2"].geometry} material={lit.stones} />
+        <mesh geometry={nodes["wall-fortified-gate_3"].geometry} material={lit.bricks} />
       </RigidBody>
       {locked && (
         <RigidBody type="fixed" colliders={false}>
           <CuboidCollider args={[0.25, 0.44, 0.03]} position={[-0.006, 0.413, 0.372]} />
           <mesh
             geometry={nodes.Bar.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.011, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder001.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[0.036, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder002.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[0.081, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder003.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[0.128, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder004.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[0.18, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder005.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[0.225, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder006.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.054, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder007.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.102, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder008.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.151, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder009.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.192, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}
           />
           <mesh
             geometry={nodes.Cylinder010.geometry}
-            material={materials.Bar}
+            material={lit.Bar}
             position={[-0.237, 0.413, 0.372]}
             rotation={[-Math.PI, 0, 0]}
             scale={[-0.011, -0.432, -0.012]}

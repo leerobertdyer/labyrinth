@@ -7,11 +7,10 @@ import Player from "@/components/game/characters/Player/Player";
 import RoomManager from "@/components/game/Rooms/RoomManager";
 
 export default function Scene() {
-
   const playerPos = useRef<THREE.Vector3>(new THREE.Vector3());
   const orbitRef = useRef<OrbitControlsImpl>(null);
 
-  const devMode = process.env.DEV_MODE ? true : false;
+  const devMode = process.env.NEXT_PUBLIC_DEV_MODE === "true";
 
   useFrame(() => {
     if (orbitRef.current) {
@@ -23,8 +22,8 @@ export default function Scene() {
   return (
     <Physics gravity={[0, -10, 0]} debug={devMode}>
       {/* <axesHelper scale={13} position={[0, 1, 0]} />  */}
-      <ambientLight intensity={0.05} />
-      <spotLight position={[0, 14, -4]} intensity={800} rotation={[0, 0, 0]} distance={50} penumbra={0.5}/>
+      <ambientLight intensity={0.25} />
+      {/* <spotLight position={[0, 14, -4]} intensity={800} rotation={[0, 0, 0]} distance={50} penumbra={0.5} /> */}
       <Player />
       <RoomManager />
     </Physics>

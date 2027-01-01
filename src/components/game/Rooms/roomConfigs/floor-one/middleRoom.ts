@@ -1,7 +1,7 @@
 import { lostSoul2Character, lostSoul2Prompt, lostSoulNarration } from "@/components/game/characters/Shopkeeper/prompts";
 import { generateEnemy, lostSoul } from "@/components/game/combat/registry/enemies";
 import { LostSoul } from "@/components/game/models/mixamo/LostSoul";
-import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM } from "@/components/game/Rooms/constants";
+import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM, RANDOM_ROOM } from "@/components/game/Rooms/constants";
 import { gate, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
 import { Vector3 } from "three";
@@ -23,19 +23,44 @@ export const middleRoom: RoomConfig = {
   edges: {
     north: {
       direction: "north",
-      runs: resolveRuns([wall(2), gate(5, { id: "", to: STARTING_ROOM }), wall(33)], roomWidth),
+      runs: resolveRuns(
+        [
+          wall(2),
+          gate(5, { id: "F1_middleRoom_northWest", to: HALLWAY_TWO }),
+          wall(8),
+          gate(10, { id: "F1_middleRoom_north", to: RANDOM_ROOM }),
+          wall(8),
+          gate(5, { id: "F1_middleRoom_northEast", to: HALLWAY_TWO }),
+          wall(2),
+        ],
+        roomWidth,
+      ),
     },
     south: {
       direction: "south",
-      runs: resolveRuns([wall(2), gate(5, { id: "", to: HALLWAY_TWO }), wall(33)], roomWidth),
+      runs: resolveRuns(
+        [wall(2), gate(5, { id: "F1_middleRoom_south", to: STARTING_ROOM }), wall(26), gate(5, { id: "F1_middleRoom_southWest", to: RANDOM_ROOM }), wall(2)],
+        roomWidth,
+      ),
     },
     east: {
       direction: "east",
-      runs: resolveRuns([wall(roomLength)], roomLength),
+      runs: resolveRuns([wall(10), gate(10, { id: "F1_middleRoom_east", to: RANDOM_ROOM }), wall(10)], roomLength),
     },
     west: {
       direction: "west",
-      runs: resolveRuns([wall(roomLength)], roomLength),
+      runs: resolveRuns(
+        [
+          wall(2),
+          gate(5, { id: "F1_middleRoom_westSouth", to: RANDOM_ROOM }),
+          wall(3),
+          gate(5, { id: "F1_middleRoom_west", to: RANDOM_ROOM }),
+          wall(2),
+          gate(5, { id: "F1_middleRoom_westNorth", to: RANDOM_ROOM }),
+          wall(8),
+        ],
+        roomLength,
+      ),
     },
   },
   roomObjects: [],

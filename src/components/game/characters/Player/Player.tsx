@@ -1,6 +1,6 @@
 import { useKeyboardControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { CapsuleCollider, RigidBody, useRapier } from "@react-three/rapier";
+import { CapsuleCollider, CoefficientCombineRule, RigidBody, useRapier } from "@react-three/rapier";
 import { useEffect, useMemo, useRef } from "react";
 import { MainCharacter } from "@/components/game/models/mixamo/mainCharacter";
 import { updateMovement, type MovementKeys } from "./Movement";
@@ -25,6 +25,17 @@ export default function Player() {
   const startingPoint = useMemo(() => STARTING_POINT, []);
   const cameraRadiusRef = useRef(playerCamRadius);
   const movementDisabled = MOVEMENT_DISABLED_STATES.some((s) => state.matches({ playing: s }));
+  
+  useEffect(() => {
+    usePlayerStore.getState().setResetView((yaw) => {
+      playerFacingRef.current = yaw - Math.PI;
+      cameraAngleRef.current.theta = yaw;
+      if (meshRef.current) {
+        meshRef.current.rotation.y = yaw - Math.PI;
+      }
+    });
+    return () => usePlayerStore.getState().setResetView(null);
+  }, []);
 
   useFrame((_, delta) => {
     const playingState = (state.value as { playing?: string }).playing;
@@ -62,12 +73,13 @@ export default function Player() {
   }, [ref, state, startingPoint]);
 
   return (
-    <RigidBody ref={ref} position={startingPoint} ccd={true} colliders={false} lockRotations friction={2} mass={10} userData={{ type: "player" }}>
+    <RigidBody ref={ref} position={startingPoint} ccd={true} colliders={false} lockRotations friction={0} mass={10} userData={{ type: "player" }}>
       <CapsuleCollider
         args={[0.5, 0.4]} // [half-height, radius]
         position={[0, 0.9, 0]}
         restitution={0}
         friction={0}
+        frictionCombineRule={CoefficientCombineRule.Min}
       />
       <group ref={meshRef}>
         <MainCharacter />

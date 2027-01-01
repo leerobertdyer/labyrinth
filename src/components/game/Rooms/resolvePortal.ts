@@ -1,4 +1,5 @@
 import { RANDOM_ROOM_ADDITIONAL_CHANCE } from "@/app/constants";
+import { RANDOM_ROOM, STAIRWAY_ONE } from "@/components/game/Rooms/constants";
 import { ROOMS } from "@/components/game/Rooms/roomRegistry";
 
 export type RoomId = keyof typeof ROOMS;
@@ -13,15 +14,17 @@ interface IResolvePortal {
 export function resolvePortal({ level, from, to, amnesia = 0 }: IResolvePortal): RoomId | undefined {
   const roomsInFloor = ROOMS[level];
   const intended = roomsInFloor.find((room) => room.id === to);
-  if (!intended) return undefined;
+  if (to === RANDOM_ROOM) return getRandomRoomId(level, [STAIRWAY_ONE]);
 
+  if (!intended) return undefined;
+console.log("WWOEINWOIEFOIWMEIOFCJWOIECOIWENCOIWNEOICN", {intended, level, from, to, amnesia})
   const misfireChance = amnesia / 100; // Direct percent based on amnesia
   if (Math.random() + RANDOM_ROOM_ADDITIONAL_CHANCE >= misfireChance) return intended.id;
 
-  return getRandomRoomId([intended.id, from]) ?? intended.id;
+  return getRandomRoomId(level, [intended.id, from]) ?? intended.id;
 }
 
-function getRandomRoomId(excluded: RoomId[]): RoomId | undefined {
-  const ids = (Object.keys(ROOMS) as RoomId[]).filter((id) => !excluded.includes(id));
+export function getRandomRoomId(level: string, excluded: RoomId[]): RoomId | undefined {
+  const ids = ROOMS[level].map((room) => room.id).filter((id) => !excluded.includes(id));
   return ids[Math.floor(Math.random() * ids.length)];
 }
