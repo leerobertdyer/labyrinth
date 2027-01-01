@@ -46,22 +46,16 @@ export default function Room({
   const resolvedEdges = edges ?? defaultEdges;
   const halfWidth = (width * tileSize) / 2;
   const halfLength = (length * tileSize) / 2;
-
-  const floorRoofThickness = 2;
-  const floorColliderY = 0.1 - floorRoofThickness / 2; // top stays at y = 0.1, bottom goes down to -1.9
-
+  const roofThickness = 2;
   const roofColliderY = scale.y - 0.1;
 
   return (
     <RigidBody type="fixed" colliders={false}>
-      {/* Floor */}
       <FloorCeilingGrid width={width} length={length} tileSize={tileSize} Model={WoodFloor} type="floor" height={-0.1} />
-      {/* Floor collision: single cuboid so player doesn't fall through */}
-      <CuboidCollider args={[halfWidth, floorRoofThickness / 2, halfLength]} position={[0, floorColliderY, 0]} friction={1.2} />
       {/* Roof */}
       {showRoof && <FloorCeilingGrid width={width} length={length} tileSize={tileSize} Model={Roof} type="ceiling" height={scale.y} />}
       {/* Roof collision: single cuboid so player doesn't fall through */}
-      <CuboidCollider args={[halfWidth, floorRoofThickness / 2, halfLength]} position={[0, roofColliderY, 0]} friction={1.2} />
+      <CuboidCollider args={[halfWidth, roofThickness / 2, halfLength]} position={[0, roofColliderY, 0]} friction={1.2} />
 
       {resolvedEdges.map((edge) => {
         const { yaw } = EDGE_FRAMES[edge.direction];

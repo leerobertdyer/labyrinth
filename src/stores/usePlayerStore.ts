@@ -9,23 +9,27 @@ interface PlayerStore {
   ref: RefObject<RapierRigidBody | null>;
   resetView: ResetViewFn | null;
   setResetView: (fn: ResetViewFn | null) => void;
-  teleportPlayer: (spawnPoint: Vector3, yaw?: number) => void;
+  teleportPlayer: (spawnPoint: Vector3) => void;
+  pendingTeleport: RefObject<Vector3 | null>;
+  consumePendingTeleport: () => Vector3 | null;
 }
 
 const ref = createRef<RapierRigidBody>();
+const pendingTeleport = createRef<Vector3 | null>();
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
   ref,
   resetView: null,
+  pendingTeleport,
+  consumePendingTeleport: () => {
+    const target = pendingTeleport.current;
+    pendingTeleport.current = null;
+    return target;
+  },
   setResetView: (fn) => set({ resetView: fn }),
   teleportPlayer: (spawnPoint, yaw = Math.PI) => {
-    const body = ref.current;
-    if (!body) return;
-
-    body.setTranslation(spawnPoint, true);
-    body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-
+    console.log("QUEUEING TELEPORT", { spawnPoint, yaw });
+    pendingTeleport.current = spawnPoint.clone();
     get().resetView?.(yaw);
   },
 }));

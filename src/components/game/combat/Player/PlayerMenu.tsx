@@ -69,7 +69,6 @@ export default function PlayerMenu({ isPlayersTurn, selectedView, combatActor }:
     switch (action) {
       case "MENU_UP":
         setSelectedMenuIndex((i) => {
-          console.log({ player, lastIndex, i, selectedMenuIndex });
           if (i === 0) return lastIndex;
           return Math.max(0, i - 1);
         });

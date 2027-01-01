@@ -1,5 +1,4 @@
 import { Player } from "@/components/game/combat/types";
-import { Direction } from "@/components/game/types";
 import { Vector3 } from "three";
 
 export const explorationControls = [
@@ -31,6 +30,7 @@ export const MAX_AMNESIA_AMOUNT = 100;
 export const AMNESIA_ON_FLEE_AMOUNT = 15;
 export const AMNESIA_ON_DEATH_AMOUNT = 25;
 export const RANDOM_ROOM_ADDITIONAL_CHANCE = 0.05;
+
 
 export const startingPlayer: Player = {
   health: 30,

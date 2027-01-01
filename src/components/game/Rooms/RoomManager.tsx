@@ -1,15 +1,17 @@
 import { getRoom } from "@/components/game/Rooms/roomRegistry";
 import Room from "@/components/game/structure/Room";
 import { Entity, IRoomObjects } from "@/components/game/types";
-import { RigidBody } from "@react-three/rapier";
+import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { STARTING_POINT } from "../../../app/constants";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGameMachine } from "@/contexts/GameMachineContext";
 import { useRoomStore } from "@/stores/useRoomStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import TriggerEvent from "@/components/game/TriggerEvent/TriggerEvent";
 import { resolvePortal } from "@/components/game/Rooms/resolvePortal";
 import Npc from "@/components/NPC/Npc";
+import { BATTLE_ROOM } from "@/components/game/Rooms/constants";
+import { generateRandomEnemy } from "@/components/game/combat/registry/enemies";
 
 export default function RoomManager() {
   const { currentRoomId, transitionTo } = useRoomStore();
@@ -18,8 +20,16 @@ export default function RoomManager() {
   const currentLevel = state.context.currentLevel;
   const room = getRoom(currentLevel, currentRoomId);
   const player = state.context.player;
+  const [inBattleRoom, setInBattleRoom] = useState(false);
+
+  const isTransitioningRef = useRef(false);
 
   const handleGateEnter = (to: string) => {
+    if (isTransitioningRef.current) return;
+    isTransitioningRef.current = true;
+    setTimeout(() => {
+      isTransitioningRef.current = false;
+    }, 200);
     const destinationId = resolvePortal({
       level: currentLevel,
       from: currentRoomId,
@@ -27,10 +37,19 @@ export default function RoomManager() {
       amnesia: player.amnesia,
     });
     if (!destinationId) return;
-    send({ type: "CHANGE_ROOM", roomId: destinationId });
-    transitionTo(destinationId);
-    setTimeout(() => teleportPlayer(STARTING_POINT), 0);
+    if (destinationId === BATTLE_ROOM) {
+      send({ type: "ENTER_COMBAT", encounter: { id: "RANDOM_BATTLE", encounterEnemies: [generateRandomEnemy()] } })
+      setInBattleRoom((prev) => !prev)
+    } else {
+      send({ type: "CHANGE_ROOM", roomId: destinationId });
+      transitionTo(destinationId);
+    }
   };
+
+  useEffect(() => {
+    teleportPlayer(STARTING_POINT);
+  }, [currentRoomId, teleportPlayer, inBattleRoom]);
+
   const completed = state.context.completed;
   const activeEntities = room?.entities.filter((e: Entity) => !completed.includes(e.id));
 
@@ -45,15 +64,14 @@ export default function RoomManager() {
   }, [actor, activeEntities, send]);
 
   useEffect(() => {
-    const sub = actor.on("TELEPORT_PLAYER", ({ roomId, level }) => {
-      console.log("TRIGGERED ON frontend roommanager: ", { level, roomId });
+    const sub = actor.on("TELEPORT_PLAYER", ({ roomId }) => {
       const resolvedRoom = roomId ? roomId : "startingRoom";
       send({ type: "CHANGE_ROOM", roomId: resolvedRoom });
       transitionTo(resolvedRoom);
       setTimeout(() => teleportPlayer(STARTING_POINT), 0);
     });
     return () => sub.unsubscribe();
-  }, [actor, transitionTo, teleportPlayer]);
+  }, [actor, transitionTo, teleportPlayer, send]);
 
   if (!room) return null;
 
@@ -62,6 +80,9 @@ export default function RoomManager() {
 
   return (
     <group>
+      {/* Floor collision: single cuboid so player doesn't fall through even when teleporting*/}
+      <CuboidCollider args={[100, 0.5, 100]} position={[0, -0.5, 0]} friction={1.2} />
+
       <Room
         key={room.id}
         id={room.id}

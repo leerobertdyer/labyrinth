@@ -11,7 +11,7 @@ import { Group } from "three";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 
 export default function Player() {
-  const { ref } = usePlayerStore();
+  const { ref, consumePendingTeleport } = usePlayerStore();
   const setPlayerPos = useDebugStore((s) => s.setPlayerPos);
   const meshRef = useRef<Group>(null);
   const [, get] = useKeyboardControls();
@@ -25,7 +25,7 @@ export default function Player() {
   const startingPoint = useMemo(() => STARTING_POINT, []);
   const cameraRadiusRef = useRef(playerCamRadius);
   const movementDisabled = MOVEMENT_DISABLED_STATES.some((s) => state.matches({ playing: s }));
-  
+
   useEffect(() => {
     usePlayerStore.getState().setResetView((yaw) => {
       playerFacingRef.current = yaw - Math.PI;
@@ -40,6 +40,16 @@ export default function Player() {
   useFrame((_, delta) => {
     const playingState = (state.value as { playing?: string }).playing;
     if (!ref.current || !playingState || !meshRef.current) return;
+    const target = consumePendingTeleport();
+    if (target) {
+      console.log("BEFORE TELEPORT", ref.current.translation());
+      ref.current.setTranslation(target, true);
+      ref.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      ref.current.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      ref.current.resetForces(true);
+      console.log("AFTER TELEPORT", ref.current.translation());
+      return;
+    }
     if (movementDisabled) {
       ref.current.resetForces(false);
       ref.current.setLinvel({ x: 0, y: 0, z: 0 }, false);

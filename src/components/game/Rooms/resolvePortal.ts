@@ -1,5 +1,5 @@
 import { RANDOM_ROOM_ADDITIONAL_CHANCE } from "@/app/constants";
-import { RANDOM_ROOM, STAIRWAY_ONE } from "@/components/game/Rooms/constants";
+import { RANDOM_ROOM, STAIRWAY_ONE, BATTLE_ROOM } from "@/components/game/Rooms/constants";
 import { ROOMS } from "@/components/game/Rooms/roomRegistry";
 
 export type RoomId = keyof typeof ROOMS;
@@ -15,9 +15,10 @@ export function resolvePortal({ level, from, to, amnesia = 0 }: IResolvePortal):
   const roomsInFloor = ROOMS[level];
   const intended = roomsInFloor.find((room) => room.id === to);
   if (to === RANDOM_ROOM) return getRandomRoomId(level, [STAIRWAY_ONE]);
+  if (to === BATTLE_ROOM) return BATTLE_ROOM;
 
   if (!intended) return undefined;
-console.log("WWOEINWOIEFOIWMEIOFCJWOIECOIWENCOIWNEOICN", {intended, level, from, to, amnesia})
+  console.log("resolvePortal Debug:", { intended, level, from, to, amnesia });
   const misfireChance = amnesia / 100; // Direct percent based on amnesia
   if (Math.random() + RANDOM_ROOM_ADDITIONAL_CHANCE >= misfireChance) return intended.id;
 

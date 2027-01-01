@@ -1,10 +1,11 @@
 import { lostSoul2Character, lostSoul2Prompt, lostSoulNarration } from "@/components/game/characters/Shopkeeper/prompts";
 import { generateEnemy, lostSoul } from "@/components/game/combat/registry/enemies";
 import { LostSoul } from "@/components/game/models/mixamo/LostSoul";
-import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM, RANDOM_ROOM } from "@/components/game/Rooms/constants";
-import { gate, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
+import { TorchQ } from "@/components/game/models/quaternius/Torch";
+import { MIDDLE_ROOM, HALLWAY_TWO, STARTING_ROOM, RANDOM_ROOM, BATTLE_ROOM } from "@/components/game/Rooms/constants";
+import { gate, placeObjects, resolveRuns, wall } from "@/components/game/Rooms/roomUtils";
 import { RoomConfig } from "@/components/game/types";
-import { Vector3 } from "three";
+import { Euler, Vector3 } from "three";
 
 const roomLength = 30;
 const roomWidth = 40;
@@ -12,6 +13,17 @@ const roomWidth = 40;
 const lostSoulStartingPos = new Vector3(0, 0.1, 3);
 const lostSoulStartingRot = new Vector3(0, Math.PI, 0);
 const encounterId = "F1_LOST_SOUL_ENCOUNTER";
+
+const torches = placeObjects({
+  scale: new Vector3(1, 1, 1),
+  rotation: new Euler(0, 0, 0),
+  Model: TorchQ,
+},
+[
+  new Vector3(0, 1,4),
+  new Vector3(2, 1,4),
+  new Vector3(-2, 1,4),
+])
 
 export const middleRoom: RoomConfig = {
   id: MIDDLE_ROOM,
@@ -28,7 +40,7 @@ export const middleRoom: RoomConfig = {
           wall(2),
           gate(5, { id: "F1_middleRoom_northWest", to: HALLWAY_TWO }),
           wall(8),
-          gate(10, { id: "F1_middleRoom_north", to: RANDOM_ROOM }),
+          gate(10, { id: "F1_middleRoom_north", to: BATTLE_ROOM }),
           wall(8),
           gate(5, { id: "F1_middleRoom_northEast", to: HALLWAY_TWO }),
           wall(2),
@@ -54,7 +66,7 @@ export const middleRoom: RoomConfig = {
           wall(2),
           gate(5, { id: "F1_middleRoom_westSouth", to: RANDOM_ROOM }),
           wall(3),
-          gate(5, { id: "F1_middleRoom_west", to: RANDOM_ROOM }),
+          gate(5, { id: "F1_middleRoom_west", to: BATTLE_ROOM }),
           wall(2),
           gate(5, { id: "F1_middleRoom_westNorth", to: RANDOM_ROOM }),
           wall(8),
@@ -63,7 +75,7 @@ export const middleRoom: RoomConfig = {
       ),
     },
   },
-  roomObjects: [],
+  roomObjects: [...torches],
   entities: [
     {
       id: "LostSoul2",

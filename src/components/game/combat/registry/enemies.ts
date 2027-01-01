@@ -1,9 +1,5 @@
 import { Enemy } from "@/components/game/combat/types";
-import {
-  NO_MATTER_WHAT,
-  NO_THEATRICS,
-  SHORT_RESPONSE,
-} from "@/components/game/conversations/prompts";
+import { NO_MATTER_WHAT, NO_THEATRICS, SHORT_RESPONSE } from "@/components/game/conversations/prompts";
 
 export const skeleton = {
   name: "Skeleton",
@@ -95,18 +91,19 @@ export const ShopKeeperOne = {
   ${NO_MATTER_WHAT}`,
 };
 
-type IGenerateEnemy = Omit<
-  Enemy,
-  "id" | "selected" | "health" | "maxHealth"
-> & {
+type IGenerateEnemy = Omit<Enemy, "id" | "selected" | "health" | "maxHealth"> & {
   minHealth: number;
   maxHealth: number;
 };
 
+export const RANDOM_ENEMIES = [skeleton, lostSoul, ShopKeeperOne];
+export function generateRandomEnemy() {
+  const rIndex = Math.ceil(Math.random() * RANDOM_ENEMIES.length);
+  return generateEnemy(RANDOM_ENEMIES[rIndex]);
+}
+
 export function generateEnemy(template: IGenerateEnemy): Enemy {
-  const randomMaxHealth = Math.ceil(
-    Math.max(template.minHealth, Math.random() * template.maxHealth),
-  );
+  const randomMaxHealth = Math.ceil(Math.max(template.minHealth, Math.random() * template.maxHealth));
   return {
     id: crypto.randomUUID(),
     image: template.image,

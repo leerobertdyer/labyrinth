@@ -52,7 +52,7 @@ export type SlotType = Segment["type"];
 export type EncounterConfig = {
   id: string;
   encounterEnemies: Enemy[];
-  entityId: string;
+  entityId?: string;
   position?: [number, number, number];
   rotation?: [number, number, number];
   afterPlayerDefeat?: GameEvent;
